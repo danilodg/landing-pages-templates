@@ -1,191 +1,152 @@
 import React, { useCallback } from 'react';
-import { Box, Typography, Grid, Card, CardMedia, CardContent, IconButton, TextField, Paper } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  CardMedia,
+  Grid,
+  IconButton,
+  TextField,
+  Typography,
+} from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
+
 import { useLandingBuilder } from '../LandingBuilderContext';
 import type { ImagemUpload } from '../types';
+import {
+  getGlassCardSx,
+  getGlassPanelSx,
+  getInputSx,
+  getMutedTextSx,
+  getSectionLabelSx,
+  getSectionTitleSx,
+  getThemePalette,
+} from '../visualIdentity';
 
 const tiposImagem = [
-  { key: 'hero', label: 'Imagem Hero (Banner principal)', descricao: 'Grande, impacto visual' },
-  { key: 'logo', label: 'Logo', descricao: 'Logotipo da empresa' },
-  { key: 'galeria', label: 'Galeria', descricao: 'Imagens para portfólio' },
-  { key: 'produto', label: 'Produtos', descricao: 'Fotos de produtos' },
-  { key: 'depoimento', label: 'Depoimentos', descricao: 'Fotos de clientes' },
-  { key: 'banner', label: 'Banner secundário', descricao: 'Banners adicionais' },
+  { key: 'hero', label: 'Imagem hero', descricao: 'Banner principal da abertura' },
+  { key: 'logo', label: 'Logo', descricao: 'Marca ou assinatura visual' },
+  { key: 'galeria', label: 'Galeria', descricao: 'Fotos de ambiente, equipe ou portfolio' },
+  { key: 'produto', label: 'Produtos', descricao: 'Imagens para cards e vitrines' },
+  { key: 'depoimento', label: 'Depoimentos', descricao: 'Pessoas ou marcas atendidas' },
+  { key: 'banner', label: 'Banner secundario', descricao: 'Pecas extras para reforco visual' },
 ];
 
 const StepImagens: React.FC = () => {
-  const { config, addImagem, removeImagem, setTitulo, setSubtitulo, setDescricao, setCtaTexto, darkMode } = useLandingBuilder();
+  const { addImagem, config, darkMode, removeImagem, setCtaTexto, setDescricao, setSubtitulo, setTitulo } = useLandingBuilder();
+  const palette = getThemePalette(darkMode, config.corPrimaria);
 
-  const handleUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>, tipo: ImagemUpload['tipo']) => {
-    const files = event.target.files;
-    if (!files) return;
+  const handleUpload = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>, tipo: ImagemUpload['tipo']) => {
+      const files = event.target.files;
+      if (!files) {
+        return;
+      }
 
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const imagem: ImagemUpload = {
-          id: `${tipo}-${Date.now()}-${Math.random()}`,
-          file,
-          preview: reader.result as string,
-          tipo,
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          addImagem({
+            id: `${tipo}-${Date.now()}-${Math.random()}`,
+            file,
+            preview: reader.result as string,
+            tipo,
+          });
         };
-        addImagem(imagem);
-      };
-      reader.readAsDataURL(file);
-    });
-  }, [addImagem]);
+        reader.readAsDataURL(file);
+      });
+    },
+    [addImagem],
+  );
 
-  const imagensPorTipo = (tipo: ImagemUpload['tipo']) =>
-    config.imagens.filter((img) => img.tipo === tipo);
-
-  const inputSx = {
-    '& .MuiOutlinedInput-root': {
-      color: darkMode ? 'white' : 'inherit',
-      '& fieldset': {
-        borderColor: darkMode ? 'grey.600' : 'grey.300',
-      },
-      '&:hover fieldset': {
-        borderColor: darkMode ? 'grey.500' : 'grey.400',
-      },
-      '&.Mui-focused fieldset': {
-        borderColor: '#1976d2',
-      },
-    },
-    '& .MuiInputLabel-root': {
-      color: darkMode ? 'grey.400' : 'text.secondary',
-    },
-    '& .MuiInputLabel-root.Mui-focused': {
-      color: '#1976d2',
-    },
-  };
+  const imagesByType = (tipo: ImagemUpload['tipo']) => config.imagens.filter((image) => image.tipo === tipo);
 
   return (
-    <Box sx={{ py: 4 }}>
-      <Typography variant="h4" align="center" gutterBottom sx={{ color: darkMode ? 'white' : 'inherit' }}>
-        Adicione suas imagens e informações
-      </Typography>
-      <Typography variant="body1" align="center" sx={{ mb: 4, color: darkMode ? 'grey.400' : 'text.secondary' }}>
-        Faça upload das imagens e personalize o conteúdo
-      </Typography>
+    <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
+      <Box sx={{ textAlign: 'center', mb: 4.5 }}>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 4</Typography>
+        <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
+          Personalize textos e imagens.
+        </Typography>
+        <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 680, mx: 'auto' }}>
+          Preencha a narrativa principal e envie os ativos visuais que vao dar personalidade ao preview final.
+        </Typography>
+      </Box>
 
-      <Box sx={{ maxWidth: 800, mx: 'auto' }}>
-        <Paper sx={{ p: 3, mb: 4, bgcolor: darkMode ? '#16213e' : 'background.paper' }}>
-          <Typography variant="h6" gutterBottom sx={{ color: darkMode ? 'white' : 'inherit' }}>
-            Informações da Landing Page
-          </Typography>
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <TextField
-                fullWidth
-                label="Título principal"
-                value={config.titulo}
-                onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex: Transforme sua ideia em realidade"
-                sx={inputSx}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <TextField
-                fullWidth
-                label="Subtítulo"
-                value={config.subtitulo}
-                onChange={(e) => setSubtitulo(e.target.value)}
-                placeholder="Ex: Soluções digitais para seu negócio"
-                sx={inputSx}
-              />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                label="Descrição"
-                value={config.descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                placeholder="Descreva brevemente sua empresa ou serviço..."
-                multiline
-                rows={3}
-                sx={inputSx}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <TextField
-                fullWidth
-                label="Texto do botão (CTA)"
-                value={config.ctaTexto}
-                onChange={(e) => setCtaTexto(e.target.value)}
-                placeholder="Ex: Quero saber mais"
-                sx={inputSx}
-              />
-            </Grid>
+      <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), p: { xs: 2.5, md: 3.5 }, mb: 3.5 }}>
+        <Grid container spacing={2.5}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth label="Titulo principal" value={config.titulo} onChange={(event) => setTitulo(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
           </Grid>
-        </Paper>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth label="Subtitulo" value={config.subtitulo} onChange={(event) => setSubtitulo(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <TextField fullWidth multiline rows={4} label="Descricao" value={config.descricao} onChange={(event) => setDescricao(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth label="Texto do CTA" value={config.ctaTexto} onChange={(event) => setCtaTexto(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+          </Grid>
+        </Grid>
+      </Box>
 
-        <Grid container spacing={3}>
-          {tiposImagem.map((tipo) => {
-            const imagens = imagensPorTipo(tipo.key as ImagemUpload['tipo']);
-            return (
-              <Grid key={tipo.key} size={{ xs: 12, md: 6 }}>
-                <Card sx={{ bgcolor: darkMode ? '#16213e' : 'background.paper' }}>
-                  <CardContent>
-                    <Typography variant="subtitle1" fontWeight="bold" gutterBottom sx={{ color: darkMode ? 'white' : 'inherit' }}>
-                      {tipo.label}
+      <Grid container spacing={3}>
+        {tiposImagem.map((tipo) => {
+          const images = imagesByType(tipo.key as ImagemUpload['tipo']);
+
+          return (
+            <Grid key={tipo.key} size={{ xs: 12, md: 6 }}>
+              <Card sx={getGlassCardSx(darkMode, false, config.corPrimaria)}>
+                <CardContent sx={{ p: 3.5 }}>
+                  <Typography variant="h6" sx={{ color: palette.textMain }}>
+                    {tipo.label}
                   </Typography>
-                  <Typography variant="body2" sx={{ mb: 2, color: darkMode ? 'grey.400' : 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 0.75, mb: 2 }}>
                     {tipo.descricao}
                   </Typography>
 
                   <Box
+                    component="label"
                     sx={{
-                      border: '2px dashed',
-                      borderColor: darkMode ? 'grey.600' : 'grey.300',
-                      borderRadius: 2,
-                      p: 4,
                       display: 'flex',
+                      minHeight: 144,
+                      cursor: 'pointer',
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s',
-                      minHeight: 120,
-                      bgcolor: darkMode ? '#0f0f1a' : 'transparent',
-                      '&:hover': { borderColor: '#1976d2', bgcolor: darkMode ? 'rgba(25, 118, 210, 0.1)' : 'action.hover' },
+                      borderRadius: '24px',
+                      border: `1px dashed ${palette.cardBorder}`,
+                      backgroundColor: palette.chipBg,
+                      transition: 'border-color 220ms ease, transform 220ms ease',
+                      '&:hover': {
+                        transform: 'translateY(-2px)',
+                        borderColor: palette.accentLine,
+                      },
                     }}
-                    component="label"
                   >
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      hidden
-                      onChange={(e) => handleUpload(e, tipo.key as ImagemUpload['tipo'])}
-                    />
-                    <CloudUploadIcon sx={{ fontSize: 48, color: darkMode ? '#1976d2' : 'primary.main', mb: 1 }} />
-                    <Typography variant="body2" sx={{ color: darkMode ? 'grey.400' : 'text.secondary' }}>
-                      Clique ou arraste imagens aqui
+                    <input hidden multiple accept="image/*" type="file" onChange={(event) => handleUpload(event, tipo.key as ImagemUpload['tipo'])} />
+                    <CloudUploadIcon sx={{ color: palette.accentSoft, fontSize: 42 }} />
+                    <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1 }}>
+                      Clique para enviar arquivos
                     </Typography>
                   </Box>
 
-                  {imagens.length > 0 && (
-                    <Grid container spacing={1} sx={{ mt: 1 }}>
-                      {imagens.map((img) => (
-                        <Grid key={img.id} size={6}>
+                  {images.length > 0 && (
+                    <Grid container spacing={1.5} sx={{ mt: 2 }}>
+                      {images.map((image) => (
+                        <Grid key={image.id} size={6}>
                           <Box sx={{ position: 'relative' }}>
-                            <CardMedia
-                              component="img"
-                              height="100"
-                              image={img.preview}
-                              sx={{ borderRadius: 1 }}
-                            />
+                            <CardMedia component="img" image={image.preview} height="112" sx={{ borderRadius: '18px' }} />
                             <IconButton
                               size="small"
-                              onClick={() => removeImagem(img.id)}
+                              onClick={() => removeImagem(image.id)}
                               sx={{
                                 position: 'absolute',
-                                top: 4,
-                                right: 4,
-                                bgcolor: 'rgba(0,0,0,0.6)',
-                                color: 'white',
-                                '&:hover': { bgcolor: 'error.main' },
+                                top: 8,
+                                right: 8,
+                                color: '#fff',
+                                backgroundColor: 'rgba(5,9,22,0.55)',
                               }}
                             >
                               <DeleteIcon fontSize="small" />
@@ -201,7 +162,6 @@ const StepImagens: React.FC = () => {
           );
         })}
       </Grid>
-      </Box>
     </Box>
   );
 };

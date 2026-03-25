@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, type ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { LandingConfig, TipoNegocio, EstiloVisual, LayoutType, CorPrimaria, ImagemUpload } from './types';
 
 interface LandingBuilderContextType {
@@ -36,10 +36,25 @@ const initialConfig: LandingConfig = {
 
 const LandingBuilderContext = createContext<LandingBuilderContextType | undefined>(undefined);
 
+const THEME_STORAGE_KEY = 'landing-builder-dark-mode';
+
+const getInitialDarkMode = () => {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  const storedValue = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return storedValue === 'true';
+};
+
 export const LandingBuilderProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [config, setConfig] = useState<LandingConfig>(initialConfig);
   const [step, setStep] = useState(0);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(getInitialDarkMode);
+
+  useEffect(() => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, String(darkMode));
+  }, [darkMode]);
 
   const nextStep = () => setStep((s) => s + 1);
   const prevStep = () => setStep((s) => Math.max(0, s - 1));

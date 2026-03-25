@@ -1,103 +1,102 @@
 import React from 'react';
-import { Box, Typography, Grid, Card, CardContent, CardActionArea } from '@mui/material';
+import { Box, Card, CardActionArea, CardContent, Grid, Typography } from '@mui/material';
+
 import { useLandingBuilder } from '../LandingBuilderContext';
 import { LAYOUTS } from '../types';
+import { getGlassCardSx, getMutedTextSx, getSectionLabelSx, getSectionTitleSx, getThemePalette } from '../visualIdentity';
 
 const StepLayout: React.FC = () => {
-  const { config, setLayout, darkMode } = useLandingBuilder();
+  const { config, darkMode, setLayout } = useLandingBuilder();
+  const palette = getThemePalette(darkMode, config.corPrimaria);
+
+  const previewBlock = (layoutKey: string) => {
+    const tone = darkMode ? 'rgba(255,255,255,0.14)' : 'rgba(19,32,63,0.16)';
+    const soft = darkMode ? 'rgba(255,255,255,0.08)' : 'rgba(19,32,63,0.08)';
+
+    if (layoutKey === 'hero-split') {
+      return (
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 1.5, width: '100%', height: '100%' }}>
+          <Box sx={{ borderRadius: 2, backgroundColor: soft, p: 1.5 }}>
+            <Box sx={{ width: '70%', height: 10, borderRadius: 999, backgroundColor: tone, mb: 1 }} />
+            <Box sx={{ width: '46%', height: 28, borderRadius: 2, backgroundColor: tone }} />
+          </Box>
+          <Box sx={{ borderRadius: 2, backgroundColor: tone }} />
+        </Box>
+      );
+    }
+
+    if (layoutKey === 'grid') {
+      return (
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, width: '100%', height: '100%' }}>
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Box key={index} sx={{ borderRadius: 1.5, backgroundColor: index === 0 ? tone : soft }} />
+          ))}
+        </Box>
+      );
+    }
+
+    if (layoutKey === 'sidebar') {
+      return (
+        <Box sx={{ display: 'grid', gridTemplateColumns: '0.32fr 0.68fr', gap: 1.2, width: '100%', height: '100%' }}>
+          <Box sx={{ borderRadius: 2, backgroundColor: tone }} />
+          <Box sx={{ borderRadius: 2, backgroundColor: soft, p: 1.4 }}>
+            <Box sx={{ width: '72%', height: 10, borderRadius: 999, backgroundColor: tone, mb: 1 }} />
+            <Box sx={{ width: '48%', height: 24, borderRadius: 2, backgroundColor: tone }} />
+          </Box>
+        </Box>
+      );
+    }
+
+    return (
+      <Box sx={{ width: '100%', height: '100%', borderRadius: 2, backgroundColor: soft, p: 1.5 }}>
+        <Box sx={{ width: '68%', height: 10, borderRadius: 999, backgroundColor: tone, mb: 1 }} />
+        <Box sx={{ width: layoutKey === 'hero-full' ? '80%' : '42%', height: layoutKey === 'hero-full' ? 62 : 24, borderRadius: 2, backgroundColor: tone }} />
+      </Box>
+    );
+  };
 
   return (
-    <Box sx={{ py: 4 }}>
-      <Typography variant="h4" align="center" gutterBottom sx={{ color: darkMode ? 'white' : 'inherit' }}>
-        Escolha o layout
-      </Typography>
-      <Typography variant="body1" align="center" sx={{ mb: 4, color: darkMode ? 'grey.400' : 'text.secondary' }}>
-        Selecione o posicionamento dos elementos na página
-      </Typography>
-      <Box sx={{ maxWidth: 900, mx: 'auto' }}>
-        <Grid container spacing={3} justifyContent="center">
-          {LAYOUTS.map((layout) => (
-            <Grid key={layout.key} size={{ xs: 12, sm: 6 }}>
-              <Card
-                sx={{
-                  height: '100%',
-                  transition: 'all 0.3s ease',
-                  border: config.layout === layout.key ? '3px solid' : '1px solid',
-                  borderColor: config.layout === layout.key ? 'primary.main' : 'divider',
-                  borderRadius: 3,
-                  bgcolor: darkMode ? '#16213e' : 'background.paper',
-                  '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 },
-                }}
-              >
+    <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
+      <Box sx={{ textAlign: 'center', mb: 4.5 }}>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 3</Typography>
+        <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
+          Escolha a estrutura principal.
+        </Typography>
+        <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 640, mx: 'auto' }}>
+          Cada layout altera a hierarquia visual da pagina. Selecione a composicao que mais combina com sua oferta.
+        </Typography>
+      </Box>
+
+      <Grid container spacing={3}>
+        {LAYOUTS.map((layout) => {
+          const selected = config.layout === layout.key;
+
+          return (
+            <Grid key={layout.key} size={{ xs: 12, sm: 6, lg: 4 }}>
+              <Card sx={getGlassCardSx(darkMode, selected, config.corPrimaria)}>
                 <CardActionArea
                   onClick={() => setLayout(layout.key)}
-                  sx={{ height: '100%' }}
+                  sx={{
+                    height: '100%',
+                    backgroundColor: 'transparent',
+                    '&:hover': { backgroundColor: 'transparent' },
+                  }}
                 >
-                  <CardContent sx={{ textAlign: 'center', py: 3 }}>
-                    <Box
-                      sx={{
-                        width: '100%',
-                        height: 80,
-                        bgcolor: darkMode ? '#0f0f1a' : 'grey.200',
-                        borderRadius: 1,
-                        mb: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexDirection: 'column',
-                        gap: 0.5,
-                      }}
-                    >
-                      {layout.key === 'hero-centered' && (
-                        <>
-                          <Box sx={{ width: '60%', height: 8, bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 1 }} />
-                          <Box sx={{ width: '40%', height: 20, bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 1 }} />
-                        </>
-                      )}
-                      {layout.key === 'hero-split' && (
-                        <Box sx={{ display: 'flex', width: '100%', height: '100%' }}>
-                          <Box sx={{ flex: 1, borderRight: '1px dashed grey', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Box sx={{ width: '50%', height: 30, bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 1 }} />
-                          </Box>
-                          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Box sx={{ width: '50%', height: 50, bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 1 }} />
-                          </Box>
-                        </Box>
-                      )}
-                      {layout.key === 'hero-full' && (
-                        <Box sx={{ width: '100%', height: '100%', bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 1 }} />
-                      )}
-                      {layout.key === 'grid' && (
-                        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.5, width: '90%', height: '90%' }}>
-                          <Box sx={{ bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 0.5 }} />
-                          <Box sx={{ bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 0.5 }} />
-                          <Box sx={{ bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 0.5 }} />
-                          <Box sx={{ bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 0.5 }} />
-                        </Box>
-                      )}
-                      {layout.key === 'sidebar' && (
-                        <Box sx={{ display: 'flex', width: '100%', height: '100%' }}>
-                          <Box sx={{ width: '30%', bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: '4px 0 0 4px' }} />
-                          <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 0.5, p: 0.5 }}>
-                            <Box sx={{ width: '80%', height: 10, bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 0.5 }} />
-                            <Box sx={{ width: '60%', height: 20, bgcolor: darkMode ? '#666' : 'grey.400', borderRadius: 0.5 }} />
-                          </Box>
-                        </Box>
-                      )}
-                    </Box>
-                    <Typography variant="subtitle1" fontWeight="bold" sx={{ color: darkMode ? 'white' : 'inherit' }}>
+                  <CardContent sx={{ p: 3.5 }}>
+                    <Box sx={{ height: 124, mb: 2.5 }}>{previewBlock(layout.key)}</Box>
+                    <Typography variant="h6" sx={{ color: palette.textMain }}>
                       {layout.label}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: darkMode ? 'grey.400' : 'text.secondary' }}>
+                    <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1 }}>
                       {layout.descricao}
                     </Typography>
                   </CardContent>
                 </CardActionArea>
               </Card>
             </Grid>
-          ))}
-        </Grid>
-      </Box>
+          );
+        })}
+      </Grid>
     </Box>
   );
 };

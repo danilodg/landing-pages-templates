@@ -1,55 +1,56 @@
 import React from 'react';
-import { Box, Typography, Grid, Card, CardContent, CardActionArea } from '@mui/material';
+import { Box, Card, CardActionArea, CardContent, Grid, Typography } from '@mui/material';
+
 import { useLandingBuilder } from '../LandingBuilderContext';
 import { TIPOS_NEGOCIO } from '../types';
+import { getGlassCardSx, getMutedTextSx, getSectionLabelSx, getSectionTitleSx, getThemePalette } from '../visualIdentity';
 
 const StepTipoNegocio: React.FC = () => {
-  const { config, setTipoNegocio, darkMode } = useLandingBuilder();
+  const { config, darkMode, setTipoNegocio } = useLandingBuilder();
+  const palette = getThemePalette(darkMode, config.corPrimaria);
 
   return (
-    <Box sx={{ py: 4 }}>
-      <Typography variant="h4" align="center" gutterBottom sx={{ color: darkMode ? 'white' : 'inherit' }}>
-        Qual é o tipo do seu negócio?
-      </Typography>
-      <Typography variant="body1" align="center" sx={{ mb: 4, color: darkMode ? 'grey.400' : 'text.secondary' }}>
-        Escolha a categoria que melhor descreve sua atividade
-      </Typography>
-      <Box sx={{ maxWidth: 900, mx: 'auto' }}>
-        <Grid container spacing={3} justifyContent="center">
-          {TIPOS_NEGOCIO.map((tipo) => (
-            <Grid key={tipo.key} size={{ xs: 12, sm: 6 }}>
-              <Card
-                sx={{
-                  height: '100%',
-                  transition: 'all 0.3s ease',
-                  border: config.tipoNegocio === tipo.key ? '3px solid' : '1px solid',
-                  borderColor: config.tipoNegocio === tipo.key ? 'primary.main' : 'divider',
-                  borderRadius: 3,
-                  bgcolor: darkMode ? '#16213e' : 'background.paper',
-                  '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 },
-                }}
-              >
+    <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
+      <Box sx={{ textAlign: 'center', mb: 4.5 }}>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 1</Typography>
+        <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
+          Qual o contexto da sua landing?
+        </Typography>
+        <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 640, mx: 'auto' }}>
+          Escolha a categoria que mais se aproxima do seu negocio para orientar estrutura, textos e exemplos do preview.
+        </Typography>
+      </Box>
+
+      <Grid container spacing={3}>
+        {TIPOS_NEGOCIO.map((tipo) => {
+          const selected = config.tipoNegocio === tipo.key;
+
+          return (
+            <Grid key={tipo.key} size={{ xs: 12, sm: 6, lg: 4 }}>
+              <Card sx={getGlassCardSx(darkMode, selected, config.corPrimaria)}>
                 <CardActionArea
                   onClick={() => setTipoNegocio(tipo.key)}
-                  sx={{ height: '100%' }}
+                  sx={{
+                    height: '100%',
+                    backgroundColor: 'transparent',
+                    '&:hover': { backgroundColor: 'transparent' },
+                  }}
                 >
-                  <CardContent sx={{ textAlign: 'center', py: 4 }}>
-                    <Typography variant="h3" sx={{ mb: 2 }}>
-                      {tipo.icon}
-                    </Typography>
-                    <Typography variant="h6" gutterBottom sx={{ color: darkMode ? 'white' : 'inherit' }}>
+                  <CardContent sx={{ p: 3.5 }}>
+                    <Typography variant="h3">{tipo.icon}</Typography>
+                    <Typography variant="h5" sx={{ color: palette.textMain, mt: 2 }}>
                       {tipo.label}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: darkMode ? 'grey.400' : 'text.secondary' }}>
+                    <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1.25 }}>
                       {tipo.descricao}
                     </Typography>
                   </CardContent>
                 </CardActionArea>
               </Card>
             </Grid>
-          ))}
-        </Grid>
-      </Box>
+          );
+        })}
+      </Grid>
     </Box>
   );
 };

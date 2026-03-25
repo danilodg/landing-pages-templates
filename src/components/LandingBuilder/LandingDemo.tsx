@@ -1,25 +1,42 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Box,
-  Typography,
   Button,
-  Container,
-  Grid,
   Card,
-  CardMedia,
-  CardContent,
   CardActionArea,
+  CardContent,
+  CardMedia,
+  Chip,
+  Container,
   Dialog,
+  Grid,
   IconButton,
-  AppBar,
-  Toolbar,
+  Stack,
+  Typography,
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+
 import { useLandingBuilder } from './LandingBuilderContext';
+import {
+  getBackdropGridSx,
+  getDialogPaperSx,
+  getGlassCardSx,
+  getGlassPanelSx,
+  getGlowSx,
+  getGridOverlaySx,
+  getMetricCardSx,
+  getMutedTextSx,
+  getPrimaryButtonSx,
+  getSecondaryButtonSx,
+  getSectionLabelSx,
+  getSectionTitleSx,
+  getShellBackgroundSx,
+  getThemePalette,
+} from './visualIdentity';
 
 interface TemplatePreview {
   id: string;
@@ -33,352 +50,291 @@ const templates: TemplatePreview[] = [
   {
     id: '1',
     titulo: 'E-commerce Moderno',
-    descricao: 'Loja virtual com grid de produtos',
+    descricao: 'Grid elegante com foco em produto, oferta e conversao.',
     tipo: 'ecommerce',
-    imagem: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop',
+    imagem: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&h=700&fit=crop',
   },
   {
     id: '2',
-    titulo: 'Serviços Profissionais',
-    descricao: 'Para prestadores de serviço',
+    titulo: 'Servicos Premium',
+    descricao: 'Estrutura pensada para autoridade, proposta e captura.',
     tipo: 'servico',
-    imagem: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=300&fit=crop',
+    imagem: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&h=700&fit=crop',
   },
   {
     id: '3',
-    titulo: 'Portfólio Criativo',
-    descricao: 'Galeria de trabalhos e projetos',
+    titulo: 'Portfolio Atmosferico',
+    descricao: 'Layout editorial para destacar cases, processo e contato.',
     tipo: 'portfolio',
-    imagem: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop',
+    imagem: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&h=700&fit=crop',
   },
   {
     id: '4',
     titulo: 'Startup Tech',
-    descricao: 'Inovação e tecnologia',
+    descricao: 'Narrativa de produto digital com visual sofisticado.',
     tipo: 'startup',
-    imagem: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=300&fit=crop',
+    imagem: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=900&h=700&fit=crop',
   },
   {
     id: '5',
-    titulo: 'Restaurante',
-    descricao: 'Cardápio e reservas',
+    titulo: 'Restaurante Contemporaneo',
+    descricao: 'Hero forte, cardapio em destaque e CTA rapido.',
     tipo: 'restaurante',
-    imagem: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=300&fit=crop',
+    imagem: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&h=700&fit=crop',
   },
   {
     id: '6',
     titulo: 'Profissional Liberal',
-    descricao: 'Advogados, médicos, consultores',
+    descricao: 'Visual confiavel para agendas, prova social e servicos.',
     tipo: 'profissional',
-    imagem: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=400&h=300&fit=crop',
+    imagem: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=900&h=700&fit=crop',
   },
 ];
 
 interface LandingDemoProps {
   onStart: () => void;
+  onToggleDarkMode: () => void;
 }
 
-const LandingDemo: React.FC<LandingDemoProps> = ({ onStart }) => {
-  const { darkMode, setDarkMode } = useLandingBuilder();
+const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) => {
+  const { config, darkMode } = useLandingBuilder();
+  const palette = getThemePalette(darkMode, config.corPrimaria);
   const [selectedTemplate, setSelectedTemplate] = useState<TemplatePreview | null>(null);
-  const isDark = darkMode;
+
+  const metrics = useMemo(
+    () => [
+      { value: '12+', label: 'estruturas prontas para personalizar' },
+      { value: '3 min', label: 'para montar um preview funcional' },
+      { value: '100%', label: 'foco em narrativa visual e conversao' },
+    ],
+    [],
+  );
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        bgcolor: isDark ? '#1a1a2e' : '#f5f5f5',
-        color: isDark ? 'white' : 'inherit',
-        transition: 'all 0.3s ease',
-      }}
-    >
-      <AppBar 
-        position="static" 
-        elevation={0}
-        sx={{ 
-          bgcolor: isDark ? '#16213e' : 'white',
-          color: isDark ? 'white' : 'inherit',
-          borderBottom: isDark ? '1px solid #333' : '1px solid #eee',
-        }}
-      >
-        <Container maxWidth="lg">
-          <Toolbar sx={{ justifyContent: 'space-between' }}>
-            <Typography variant="h5" fontWeight="bold">
-              LandingPage<span style={{ color: '#1976d2' }}>Builder</span>
-            </Typography>
-            <IconButton
-              onClick={() => setDarkMode(!darkMode)}
-              sx={{ 
-                bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
-                color: isDark ? 'white' : 'inherit',
-                '&:hover': { bgcolor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)' },
-              }}
-            >
-              {darkMode ? <LightModeIcon /> : <DarkModeIcon />}
-            </IconButton>
-          </Toolbar>
-        </Container>
-      </AppBar>
+    <Box sx={getShellBackgroundSx(darkMode, config.corPrimaria)}>
+      <Box sx={getGridOverlaySx(darkMode, config.corPrimaria)} />
+      <Box sx={getBackdropGridSx(darkMode, config.corPrimaria)} />
+      <Box sx={getGlowSx(darkMode, 'left', config.corPrimaria)} />
+      <Box sx={getGlowSx(darkMode, 'right', config.corPrimaria)} />
 
-      <Box
-        sx={{
-          background: isDark 
-            ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)'
-            : 'linear-gradient(135deg, #1976d2 0%, #1565c0 50%, #0d47a1 100%)',
-          py: 10,
-          transition: 'all 0.3s ease',
-        }}
-      >
+      <Box sx={{ position: 'relative', zIndex: 1, py: { xs: 3, md: 5 } }}>
         <Container maxWidth="lg">
-          <Box sx={{ textAlign: 'center', mb: 4, color: 'white' }}>
-            <Typography
-              variant="h2"
-              fontWeight="bold"
-              sx={{ mb: 2, fontSize: { xs: '2.5rem', md: '3.5rem' } }}
-            >
-              Crie Sua Landing Page
-            </Typography>
-            <Typography
-              variant="h5"
-              sx={{ mb: 4, opacity: 0.9, maxWidth: 600, mx: 'auto' }}
-            >
-              Escolha um template, personalize com suas imagens e conteúdo,
-              e tenha uma landing page profissional em minutos
-            </Typography>
-            <Button
-              variant="contained"
-              size="large"
-              endIcon={<ArrowForwardIcon />}
-              onClick={onStart}
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+            <IconButton
+              onClick={onToggleDarkMode}
               sx={{
-                bgcolor: 'white',
-                color: '#1976d2',
-                fontWeight: 'bold',
-                fontSize: '1.2rem',
-                px: 5,
-                py: 1.5,
-                borderRadius: 3,
-                boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                color: palette.textMain,
+                border: `1px solid ${palette.navBorder}`,
+                backgroundColor: palette.navBg,
+                backdropFilter: 'blur(18px)',
                 '&:hover': {
-                  bgcolor: 'grey.100',
+                  backgroundColor: palette.navBg,
                   transform: 'translateY(-2px)',
                 },
               }}
             >
-              Iniciar Agora
+              {darkMode ? <LightModeIcon /> : <DarkModeIcon />}
+            </IconButton>
+          </Box>
+
+          <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), px: { xs: 3, md: 5 }, py: { xs: 4, md: 5 } }}>
+            <Grid container spacing={5} alignItems="center">
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Sistema visual aplicado</Typography>
+                <Typography variant="h1" sx={{ ...getSectionTitleSx(palette), mt: 2, fontSize: { xs: '2.5rem', md: '4.25rem' } }}>
+                  Monte landing pages com a nova identidade premium do sistema.
+                </Typography>
+                <Typography variant="h6" sx={{ ...getMutedTextSx(palette), mt: 2.5, maxWidth: 640 }}>
+                  O builder agora herda a mesma atmosfera tecnologica, paines glass, gradientes e tipografia expressiva do portfolio.
+                </Typography>
+
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4 }}>
+                  <Button variant="contained" endIcon={<ArrowForwardIcon />} onClick={onStart} sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}>
+                    Comecar personalizacao
+                  </Button>
+                  <Button variant="outlined" onClick={() => setSelectedTemplate(templates[0])} sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}>
+                    Ver template em destaque
+                  </Button>
+                </Stack>
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 5 }}>
+                <Box
+                  sx={{
+                    ...getGlassCardSx(darkMode, false, config.corPrimaria),
+                    p: 3,
+                    minHeight: 340,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Box>
+                    <Chip label="Preview shell" sx={{ mb: 2, color: palette.accentSoft }} />
+                    <Typography variant="h5" sx={{ color: palette.textMain }}>
+                      Hero, secoes, cards e formulario no mesmo idioma visual.
+                    </Typography>
+                  </Box>
+
+                  <Stack spacing={1.5}>
+                    {['Glassmorphism equilibrado', 'Grid tecnico de fundo', 'CTA com gradiente de marca'].map((item) => (
+                      <Box
+                        key={item}
+                        sx={{
+                          px: 2,
+                          py: 1.4,
+                          borderRadius: 999,
+                          border: `1px solid ${palette.cardBorder}`,
+                          backgroundColor: palette.chipBg,
+                        }}
+                      >
+                        <Typography variant="body2" sx={{ color: palette.textSoft }}>
+                          {item}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                </Box>
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Grid container spacing={3} sx={{ mt: 2 }}>
+            {metrics.map((metric) => (
+              <Grid key={metric.label} size={{ xs: 12, md: 4 }}>
+                <Card sx={getMetricCardSx(darkMode, config.corPrimaria)}>
+                  <Typography variant="h3" sx={{ color: palette.textMain }}>
+                    {metric.value}
+                  </Typography>
+                  <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1 }}>
+                    {metric.label}
+                  </Typography>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+
+        <Container maxWidth="lg" sx={{ mt: { xs: 8, md: 10 } }}>
+          <Box sx={{ textAlign: 'center', mb: 4 }}>
+            <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Templates disponiveis</Typography>
+            <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
+              Estruturas prontas para adaptar ao seu negocio.
+            </Typography>
+          </Box>
+
+          <Grid container spacing={3}>
+            {templates.map((template) => (
+              <Grid key={template.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+                <Card sx={getGlassCardSx(darkMode, false, config.corPrimaria)}>
+                  <CardActionArea onClick={() => setSelectedTemplate(template)}>
+                    <Box sx={{ position: 'relative', overflow: 'hidden' }}>
+                      <CardMedia component="img" height="240" image={template.imagem} alt={template.titulo} />
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          inset: 0,
+                          background: 'linear-gradient(180deg, rgba(5,9,22,0.02), rgba(5,9,22,0.75))',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          opacity: 0,
+                          transition: 'opacity 240ms ease',
+                          '.MuiCardActionArea-root:hover &': { opacity: 1 },
+                        }}
+                      >
+                        <PlayArrowIcon sx={{ color: '#fff', fontSize: 64 }} />
+                      </Box>
+                    </Box>
+                    <CardContent sx={{ p: 3.5 }}>
+                      <Typography variant="caption" sx={{ color: palette.accentSoft }}>
+                        {template.tipo}
+                      </Typography>
+                      <Typography variant="h5" sx={{ color: palette.textMain, mt: 0.5 }}>
+                        {template.titulo}
+                      </Typography>
+                      <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1.25 }}>
+                        {template.descricao}
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+
+        <Container maxWidth="lg" sx={{ mt: { xs: 8, md: 10 } }}>
+          <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), px: { xs: 3, md: 5 }, py: { xs: 4, md: 5 }, textAlign: 'center' }}>
+            <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Pronto para montar</Typography>
+            <Typography variant="h3" sx={{ color: palette.textMain, mt: 2 }}>
+              Escolha um template e ajuste o conteudo no fluxo guiado.
+            </Typography>
+            <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 680, mx: 'auto' }}>
+              O preview final segue a mesma direcao visual do sistema e preserva a flexibilidade para negocio, layout e imagens.
+            </Typography>
+            <Button variant="contained" endIcon={<ArrowForwardIcon />} onClick={onStart} sx={{ ...getPrimaryButtonSx(darkMode, config.corPrimaria), mt: 3.5 }}>
+              Abrir builder
             </Button>
           </Box>
         </Container>
       </Box>
 
-      <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Typography
-          variant="h4"
-          fontWeight="bold"
-          sx={{ mb: 4, color: isDark ? 'white' : 'inherit', textAlign: 'center' }}
-        >
-          Templates Disponíveis
-        </Typography>
-
-        <Grid container spacing={4} justifyContent="center">
-          {templates.map((template) => (
-            <Grid key={template.id} size={{ xs: 12, sm: 6, md: 4 }}>
-              <Card
-                sx={{
-                  height: '100%',
-                  borderRadius: 4,
-                  transition: 'all 0.3s ease',
-                  bgcolor: isDark ? '#16213e' : 'white',
-                  color: isDark ? 'white' : 'inherit',
-                  border: isDark ? '1px solid #333' : '1px solid #eee',
-                  '&:hover': { 
-                    transform: 'translateY(-8px)', 
-                    boxShadow: isDark 
-                      ? '0 20px 40px rgba(0,0,0,0.4)' 
-                      : '0 20px 40px rgba(0,0,0,0.15)',
-                  },
-                }}
-              >
-                <CardActionArea onClick={() => setSelectedTemplate(template)}>
-                  <Box sx={{ position: 'relative', borderRadius: '16px 16px 0 0', overflow: 'hidden' }}>
-                    <CardMedia
-                      component="img"
-                      height="200"
-                      image={template.imagem}
-                      alt={template.titulo}
-                    />
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        bgcolor: 'rgba(0,0,0,0.5)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        opacity: 0,
-                        transition: 'opacity 0.3s',
-                        '&:hover': { opacity: 1 },
-                      }}
-                    >
-                      <PlayArrowIcon sx={{ fontSize: 60, color: 'white' }} />
-                    </Box>
-                  </Box>
-                  <CardContent sx={{ p: 3 }}>
-                    <Typography variant="h6" fontWeight="bold">
-                      {template.titulo}
-                    </Typography>
-                    <Typography 
-                      variant="body2" 
-                      sx={{ color: isDark ? 'grey.400' : 'text.secondary' }}
-                    >
-                      {template.descricao}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-
-        <Box sx={{ textAlign: 'center', mt: 8, opacity: 0.7 }}>
-          <Typography variant="body2" sx={{ color: isDark ? 'grey.400' : 'text.secondary' }}>
-            Escolha um modelo acima e clique em "Iniciar Agora" para começar a personalizar
-          </Typography>
-        </Box>
-      </Container>
-
-      <Box
-        component="footer"
-        sx={{
-          bgcolor: isDark ? '#0f0f1a' : '#1a1a2e',
-          color: 'white',
-          py: 6,
-          mt: 'auto',
-        }}
-      >
-        <Container maxWidth="lg">
-          <Grid container spacing={4}>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-                LandingPage<span style={{ color: '#1976d2' }}>Builder</span>
-              </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.7 }}>
-                Crie landing pages profissionais em poucos minutos.
-                Sem necessidade de conhecimento técnico.
-              </Typography>
-            </Grid>
-            <Grid size={{ xs: 6, md: 4 }}>
-              <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-                Links Rápidos
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <Typography variant="body2" sx={{ opacity: 0.7, cursor: 'pointer', '&:hover': { opacity: 1 } }}>
-                  Templates
-                </Typography>
-                <Typography variant="body2" sx={{ opacity: 0.7, cursor: 'pointer', '&:hover': { opacity: 1 } }}>
-                  Como Usar
-                </Typography>
-                <Typography variant="body2" sx={{ opacity: 0.7, cursor: 'pointer', '&:hover': { opacity: 1 } }}>
-                  Exemplos
-                </Typography>
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 6, md: 4 }}>
-              <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-                Contato
-              </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.7 }}>
-                suporte@landingpagebuilder.com
-              </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.7, mt: 1 }}>
-                © {new Date().getFullYear()} LandingPageBuilder
-              </Typography>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
-
-      <Dialog
-        open={!!selectedTemplate}
-        onClose={() => setSelectedTemplate(null)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 4,
-            bgcolor: isDark ? '#16213e' : 'white',
-            color: isDark ? 'white' : 'inherit',
-          }
-        }}
-      >
+      <Dialog open={Boolean(selectedTemplate)} onClose={() => setSelectedTemplate(null)} maxWidth="md" fullWidth PaperProps={{ sx: getDialogPaperSx(darkMode, config.corPrimaria) }}>
         {selectedTemplate && (
           <Box>
-            <Box
-              sx={{
-                position: 'relative',
-                height: 350,
-                backgroundImage: `url(${selectedTemplate.imagem})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                borderRadius: '16px 16px 0 0',
-              }}
-            >
-              <IconButton
-                onClick={() => setSelectedTemplate(null)}
-                sx={{
-                  position: 'absolute',
-                  top: 8,
-                  right: 8,
-                  bgcolor: 'rgba(0,0,0,0.6)',
-                  color: 'white',
-                  '&:hover': { bgcolor: 'rgba(0,0,0,0.8)' },
-                }}
-              >
-                <CloseIcon />
-              </IconButton>
+            <Box sx={{ position: 'relative' }}>
+              <CardMedia component="img" height="360" image={selectedTemplate.imagem} alt={selectedTemplate.titulo} />
               <Box
                 sx={{
                   position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  bgcolor: 'rgba(0,0,0,0.7)',
-                  p: 3,
+                  inset: 0,
+                  background: 'linear-gradient(180deg, rgba(5,9,22,0.04), rgba(5,9,22,0.88))',
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  p: 4,
                 }}
               >
-                <Typography variant="h4" fontWeight="bold" color="white">
-                  {selectedTemplate.titulo}
-                </Typography>
-                <Typography variant="body1" color="white" sx={{ opacity: 0.9 }}>
-                  {selectedTemplate.descricao}
-                </Typography>
+                <Box>
+                  <Typography variant="caption" sx={{ color: palette.accentSoft }}>
+                    {selectedTemplate.tipo}
+                  </Typography>
+                  <Typography variant="h3" sx={{ color: '#fff', mt: 1 }}>
+                    {selectedTemplate.titulo}
+                  </Typography>
+                  <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.8)', mt: 1 }}>
+                    {selectedTemplate.descricao}
+                  </Typography>
+                </Box>
               </Box>
-            </Box>
-            <Box sx={{ p: 4 }}>
-              <Typography variant="body1" sx={{ mb: 3 }}>
-                Este template é ideal para negócios do tipo <strong>{selectedTemplate.tipo}</strong>.
-                Clique em "Personalizar" para começar a editar com suas próprias imagens e conteúdo.
-              </Typography>
-              <Button
-                variant="contained"
-                size="large"
-                fullWidth
-                onClick={() => {
-                  setSelectedTemplate(null);
-                  onStart();
-                }}
-                sx={{ 
-                  py: 1.5,
-                  borderRadius: 2,
-                  bgcolor: '#1976d2',
-                  '&:hover': { bgcolor: '#5a6fd6' },
-                }}
+              <IconButton
+                onClick={() => setSelectedTemplate(null)}
+                sx={{ position: 'absolute', top: 16, right: 16, color: '#fff', backgroundColor: 'rgba(5,9,22,0.45)' }}
               >
-                Personalizar Este Template
-              </Button>
+                <CloseIcon />
+              </IconButton>
+            </Box>
+
+            <Box sx={{ p: { xs: 3, md: 4 } }}>
+              <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mb: 3 }}>
+                Esse modelo ja entra no builder com narrativa mais premium e pronto para receber seus textos, imagens e ajustes de layout.
+              </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                <Button
+                  variant="contained"
+                  endIcon={<ArrowForwardIcon />}
+                  onClick={() => {
+                    setSelectedTemplate(null);
+                    onStart();
+                  }}
+                  sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}
+                >
+                  Personalizar template
+                </Button>
+                <Button variant="outlined" onClick={() => setSelectedTemplate(null)} sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}>
+                  Fechar
+                </Button>
+              </Stack>
             </Box>
           </Box>
         )}

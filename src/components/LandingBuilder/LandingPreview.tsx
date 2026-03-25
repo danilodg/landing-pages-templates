@@ -1,979 +1,849 @@
-import React, { useState } from 'react';
-import { Box, Typography, Button, Container, Grid, Card, CardContent, CardMedia, TextField, Dialog, IconButton } from '@mui/material';
+import React, { useMemo, useState } from 'react';
+import {
+  Box,
+  Button,
+  Card,
+  CardMedia,
+  Dialog,
+  Grid,
+  IconButton,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import StarIcon from '@mui/icons-material/Star';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
-import { useLandingBuilder } from './LandingBuilderContext';
-import { CORES_PRIMARIAS } from './types';
 
-const defaultProdutos = [
-  { id: 1, nome: 'Produto Premium', descricao: 'Produto de alta qualidade com acabamento perfeito. Ideal para quem busca excelência.', preco: 'R$ 299,90' },
-  { id: 2, nome: 'Serviço Especial', descricao: 'Atendimento personalizado com suporte dedicado 24/7 para sua tranquilidade.', preco: 'R$ 199,90' },
-  { id: 3, nome: 'Kit Completo', descricao: 'Tudo o que você precisa em um único pacote. Economia e praticidade.', preco: 'R$ 399,90' },
-  { id: 4, nome: 'Assinatura Mensal', descricao: 'Tenha acesso contínuo a todos os benefícios e atualizações exclusivas.', preco: 'R$ 49,90/mês' },
-  { id: 5, nome: 'Consultoria Personalizada', descricao: 'Sessão individual com nossos especialistas para atender suas necessidades específicas.', preco: 'R$ 299,90' },
-  { id: 6, nome: 'Curso Expert', descricao: 'Aprenda com os melhores profissionais do mercado. Material completo e certificado.', preco: 'R$ 199,90' },
-];
+import { useLandingBuilder } from './LandingBuilderContext';
+import type { EstiloVisual, ImagemUpload, LayoutType, TipoNegocio } from './types';
+import {
+  getDialogPaperSx,
+  getGlassCardSx,
+  getGlassPanelSx,
+  getInputSx,
+  getMutedTextSx,
+  getPrimaryAccent,
+  getPrimaryButtonSx,
+  getSectionLabelSx,
+  getSectionTitleSx,
+  getSecondaryButtonSx,
+  getThemePalette,
+} from './visualIdentity';
+
+interface ServiceCard {
+  category: string;
+  title: string;
+  description: string;
+  highlights: string[];
+}
+
+interface ProjectCard {
+  id: number;
+  type: string;
+  title: string;
+  summary: string;
+  details: string;
+  technologies: string[];
+}
+
+interface RecommendationCard {
+  name: string;
+  role: string;
+  company: string;
+  quote: string;
+}
+
+interface BusinessPreset {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroDescription: string;
+  cta: string;
+  image: string;
+  metrics: string[];
+  services: ServiceCard[];
+  projects: ProjectCard[];
+  recommendations: RecommendationCard[];
+  contactFocus: string[];
+  footerLabel: string;
+}
+
+interface StylePreset {
+  heroLabel: string;
+  supportTags: string[];
+  fontFamily: string;
+  bodyFontFamily: string;
+  radius: number;
+  imageRadius: number;
+  sectionSpacing: number;
+  cardPadding: number;
+  titleWeight: number;
+  titleTracking: string;
+  lineStyle: 'solid' | 'dashed';
+  glowOpacity: number;
+  chipOpacity: number;
+  cardGradient: string;
+}
+
+const businessPresets: Record<Exclude<TipoNegocio, null>, BusinessPreset> = {
+  ecommerce: {
+    heroTitle: 'Estruture sua vitrine digital para vender com mais impacto',
+    heroSubtitle: 'Oferta, colecao e conversao em uma landing com presenca premium.',
+    heroDescription: 'A estrutura destaca produtos, beneficios e provas de confianca sem cair em visual generico de loja pronta.',
+    cta: 'Comprar agora',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1400&h=900&fit=crop',
+    metrics: ['Checkout simplificado', 'Campanhas sazonais', 'Oferta em destaque'],
+    services: [
+      { category: 'Conversao', title: 'Vitrine orientada a acao', description: 'Hero, colecoes e blocos de prova para guiar a decisao de compra.', highlights: ['Oferta clara', 'Escaneavel', 'CTA recorrente'] },
+      { category: 'Comercial', title: 'Secoes para campanhas', description: 'Espacos para lancamentos, categorias especiais e promocoes.', highlights: ['Sazonal', 'Bundles', 'Cross-sell'] },
+      { category: 'Experiencia', title: 'Mobile sem friccao', description: 'Leitura leve e componentes pensados para navegacao rapida.', highlights: ['Mobile-first', 'Scroll limpo', 'Mais clareza'] },
+    ],
+    projects: [
+      { id: 1, type: 'Colecao', title: 'Hero de lancamento', summary: 'Bloco principal para destacar produto e urgencia.', details: 'Ideal para colecoes novas, campanhas e produtos com forte apelo visual.', technologies: ['Hero', 'Oferta', 'CTA'] },
+      { id: 2, type: 'Catalogo', title: 'Grade de produtos', summary: 'Cards com ritmo visual para produtos e categorias.', details: 'A estrutura facilita leitura rapida sem perder atmosfera premium.', technologies: ['Grid', 'Cards', 'Responsivo'] },
+      { id: 3, type: 'Checkout', title: 'Fechamento otimizado', summary: 'Secoes para garantir clareza antes da compra.', details: 'Prova social, beneficios e CTA ficam alinhados para reduzir atrito.', technologies: ['Conversao', 'Prova', 'Checkout'] },
+    ],
+    recommendations: [
+      { name: 'Marina Costa', role: 'E-commerce Manager', company: 'Nova Store', quote: 'A pagina ficou com mais valor percebido e muito mais clara para vender.' },
+      { name: 'Rafael Mendes', role: 'Founder', company: 'Box Commerce', quote: 'O visual premium elevou a percepcao do produto logo no hero.' },
+      { name: 'Livia Ramos', role: 'Marketing Lead', company: 'Atelie One', quote: 'A estrutura ajudou a organizar promocoes e colecoes sem poluir.' },
+    ],
+    contactFocus: ['WhatsApp comercial', 'Apoio para campanhas', 'Suporte para criativos'],
+    footerLabel: 'Pronto para escalar sua vitrine digital',
+  },
+  servico: {
+    heroTitle: 'Apresente seu servico com mais autoridade e clareza',
+    heroSubtitle: 'Comunicacao premium para captar contatos qualificados.',
+    heroDescription: 'A landing organiza proposta, processo e prova social para negocios que dependem de confianca e boa apresentacao.',
+    cta: 'Solicitar proposta',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&h=900&fit=crop',
+    metrics: ['Autoridade visual', 'Fluxo de contato', 'Oferta bem definida'],
+    services: [
+      { category: 'Posicionamento', title: 'Hero de autoridade', description: 'Abertura forte para explicar valor, metodo e especialidade.', highlights: ['Mais confianca', 'Tom premium', 'Hierarquia forte'] },
+      { category: 'Processo', title: 'Secoes explicativas', description: 'Blocos para mostrar etapas, diferenciais e resultado esperado.', highlights: ['Metodo', 'Beneficios', 'Escopo'] },
+      { category: 'Contato', title: 'Captura sem excesso', description: 'Formulario e CTA com menos friccao e mais objetividade.', highlights: ['Lead qualificado', 'CTA claro', 'Conversao'] },
+    ],
+    projects: [
+      { id: 1, type: 'Landing', title: 'Pagina institucional forte', summary: 'Estrutura para apresentar proposta e gerar contato.', details: 'Boa para consultorias, servicos B2B e prestadores especializados.', technologies: ['Autoridade', 'CTA', 'Contato'] },
+      { id: 2, type: 'Fluxo', title: 'Processo em destaque', summary: 'Secoes para explicar como o servico funciona.', details: 'Ajuda a reduzir duvidas e aumentar confianca antes do contato.', technologies: ['Metodo', 'FAQ', 'Prova'] },
+      { id: 3, type: 'Conversao', title: 'Fechamento consultivo', summary: 'Final da pagina com argumentos e canal direto.', details: 'Ideal para servicos de ticket medio e alto.', technologies: ['Lead', 'Formulario', 'Fechamento'] },
+    ],
+    recommendations: [
+      { name: 'Camila Rocha', role: 'Project Manager', company: 'Nova Stack', quote: 'A oferta ficou muito mais clara e profissional no resultado final.' },
+      { name: 'Daniel Pires', role: 'Consultor', company: 'Pires Advisory', quote: 'O hero transmite autoridade sem parecer frio ou generico.' },
+      { name: 'Renata Lima', role: 'CMO', company: 'Focus Hub', quote: 'Os blocos de servico ajudam muito a explicar valor com rapidez.' },
+    ],
+    contactFocus: ['Reuniao de alinhamento', 'Escopo inicial', 'Proposta comercial'],
+    footerLabel: 'Vamos transformar sua ideia em uma entrega clara',
+  },
+  portfolio: {
+    heroTitle: 'Mostre seus trabalhos com atmosfera autoral e tecnologica',
+    heroSubtitle: 'Portfolio para destacar repertorio, processo e impacto.',
+    heroDescription: 'A composicao valoriza cases, narrativa visual e uma leitura mais editorial para diferenciar sua apresentacao.',
+    cta: 'Ver projetos',
+    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1400&h=900&fit=crop',
+    metrics: ['Cases em destaque', 'Tom autoral', 'Contato direto'],
+    services: [
+      { category: 'Apresentacao', title: 'Hero com identidade', description: 'Abertura pensada para valorizar assinatura visual e posicionamento.', highlights: ['Assinatura', 'Autoral', 'Impacto'] },
+      { category: 'Cases', title: 'Projetos com contexto', description: 'Cards e modais para explicar desafio, stack e resultado.', highlights: ['Case completo', 'Detalhes', 'Stack'] },
+      { category: 'Fechamento', title: 'Contato com personalidade', description: 'Secao final menos engessada para conversa e novos trabalhos.', highlights: ['Networking', 'Leads', 'Parcerias'] },
+    ],
+    projects: [
+      { id: 1, type: 'Case', title: 'Projeto editorial', summary: 'Bloco para mostrar contexto, visual e resultado.', details: 'Funciona bem para estudios, criativos e portfolios tecnicos.', technologies: ['Case', 'Storytelling', 'UX'] },
+      { id: 2, type: 'Stack', title: 'Detalhamento tecnico', summary: 'Espaco para tecnologias e highlights.', details: 'A stack aparece como parte da narrativa e nao como enfeite.', technologies: ['React', 'TypeScript', 'API'] },
+      { id: 3, type: 'Contato', title: 'Convite para novos projetos', summary: 'Fechamento mais humano e direto.', details: 'Mantem a coerencia visual ate o ultimo scroll.', technologies: ['CTA', 'Contato', 'Branding'] },
+    ],
+    recommendations: [
+      { name: 'Mariana Costa', role: 'Product Designer', company: 'Studio Norte', quote: 'O resultado ficou muito mais autoral e com cara de portfolio premium.' },
+      { name: 'Igor Sales', role: 'Creative Lead', company: 'Northside', quote: 'Os projetos ganharam mais contexto e presenca no layout.' },
+      { name: 'Julia Prado', role: 'Founder', company: 'Atomo', quote: 'Deixou de parecer template e passou a parecer apresentacao propria.' },
+    ],
+    contactFocus: ['Projetos autorais', 'Parcerias criativas', 'Novos cases'],
+    footerLabel: 'Vamos criar algo com mais presenca visual',
+  },
+  startup: {
+    heroTitle: 'Apresente seu produto digital com cara de sistema pronto',
+    heroSubtitle: 'Linguagem visual premium para saas, app ou plataforma.',
+    heroDescription: 'O preview combina atmosfera tech, blocos glass e narrativa de produto para aumentar percepcao de maturidade.',
+    cta: 'Agendar demo',
+    image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1400&h=900&fit=crop',
+    metrics: ['Pitch visual', 'Produto em foco', 'Clima de software'],
+    services: [
+      { category: 'Produto', title: 'Hero de plataforma', description: 'Abertura para explicar visao, modulo principal e promessa.', highlights: ['Produto', 'SaaS', 'Clareza'] },
+      { category: 'Tecnologia', title: 'Secoes com clima tech', description: 'Mais profundidade visual para passar sensacao de sistema bem acabado.', highlights: ['Tech', 'Glow', 'Glass'] },
+      { category: 'Growth', title: 'Captação para demo', description: 'CTA e formulario preparados para conversao comercial.', highlights: ['Leads', 'Demo', 'Pipeline'] },
+    ],
+    projects: [
+      { id: 1, type: 'SaaS', title: 'Hero para produto', summary: 'Visual forte para explicar proposta de valor.', details: 'Perfeito para plataforma, app web ou produto B2B.', technologies: ['SaaS', 'UI', 'Pitch'] },
+      { id: 2, type: 'Modulo', title: 'Blocos de beneficios', summary: 'Secoes para comunicar ganho operacional e diferencial.', details: 'Os cards ajudam a organizar recursos e funcionalidades.', technologies: ['Feature', 'Module', 'Growth'] },
+      { id: 3, type: 'Go-to-market', title: 'Conversao para demo', summary: 'Fluxo desenhado para qualificar e captar interesse.', details: 'Fecha a pagina com objetivo comercial bem definido.', technologies: ['Leads', 'Demo', 'CRM'] },
+    ],
+    recommendations: [
+      { name: 'Rafael Mendes', role: 'Founder', company: 'LeadOps', quote: 'Passa sensacao de produto muito mais maduro logo de cara.' },
+      { name: 'Bruna Teles', role: 'Product Marketing', company: 'Flowstack', quote: 'A narrativa visual ajuda demais a explicar uma plataforma complexa.' },
+      { name: 'Leo Matos', role: 'CTO', company: 'Orbit Labs', quote: 'O preview ficou com a cara de software premium, nao de template.' },
+    ],
+    contactFocus: ['Demo comercial', 'Pitch de produto', 'Onboarding inicial'],
+    footerLabel: 'Mostre sua startup com mais maturidade visual',
+  },
+  restaurante: {
+    heroTitle: 'Transforme sua pagina em uma experiencia mais convidativa',
+    heroSubtitle: 'Ambiente, cardapio e reserva em uma apresentacao premium.',
+    heroDescription: 'A estrutura usa imagem forte, ritmo visual e CTA rapido para aumentar desejo e facilitar a reserva.',
+    cta: 'Reservar mesa',
+    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&h=900&fit=crop',
+    metrics: ['Imagem principal forte', 'Menu em destaque', 'Reserva rapida'],
+    services: [
+      { category: 'Experiencia', title: 'Hero visual', description: 'Abertura para mostrar ambiente, prato e proposta do local.', highlights: ['Ambiente', 'Imagem', 'Desejo'] },
+      { category: 'Oferta', title: 'Menu com presenca', description: 'Blocos para pratos, diferenciais e selecoes especiais.', highlights: ['Cardapio', 'Destaques', 'Storytelling'] },
+      { category: 'Reserva', title: 'Contato sem friccao', description: 'CTA rapido para WhatsApp, reservas ou delivery.', highlights: ['WhatsApp', 'Mesa', 'Conversao'] },
+    ],
+    projects: [
+      { id: 1, type: 'Hero', title: 'Abertura de impacto', summary: 'Visual forte para valorizar clima e gastronomia.', details: 'Ajuda a construir sensacao premium antes mesmo do menu.', technologies: ['Hero', 'Imagem', 'CTA'] },
+      { id: 2, type: 'Menu', title: 'Secao de destaques', summary: 'Cards para pratos, combos e experiencias.', details: 'A estrutura pode servir tanto para restaurante quanto delivery.', technologies: ['Menu', 'Cards', 'Oferta'] },
+      { id: 3, type: 'Reserva', title: 'Fechamento rapido', summary: 'Fluxo simples para reservar ou entrar em contato.', details: 'Ideal para reduzir atrito e converter interesse em visita.', technologies: ['Reserva', 'Contato', 'Mobile'] },
+    ],
+    recommendations: [
+      { name: 'Aline Porto', role: 'Gestora', company: 'Casa Brasa', quote: 'A pagina ficou mais elegante e muito mais convidativa.' },
+      { name: 'Vinicius Amorim', role: 'Chef Executivo', company: 'Mare', quote: 'As imagens ganharam mais peso e o CTA ficou muito mais claro.' },
+      { name: 'Tais Fernandes', role: 'Marketing', company: 'Bistro 81', quote: 'A apresentacao ficou mais premium sem perder simplicidade.' },
+    ],
+    contactFocus: ['Reserva de mesa', 'Eventos', 'Delivery e pedidos'],
+    footerLabel: 'Leve mais atmosfera e desejo para sua pagina',
+  },
+  profissional: {
+    heroTitle: 'Construa uma presenca digital confiavel para seu atendimento',
+    heroSubtitle: 'Estrutura premium para especialistas, consultores e profissionais liberais.',
+    heroDescription: 'O resultado organiza proposta, credibilidade e contato em uma pagina elegante, legivel e pronta para captar interesse.',
+    cta: 'Entrar em contato',
+    image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=1400&h=900&fit=crop',
+    metrics: ['Credibilidade', 'Contato direto', 'Leitura clara'],
+    services: [
+      { category: 'Autoridade', title: 'Proposta profissional', description: 'Hero e secoes para apresentar area de atuacao, metodo e diferencial.', highlights: ['Especialidade', 'Confianca', 'Clareza'] },
+      { category: 'Relacionamento', title: 'Contato mais humano', description: 'Fechamento pensado para conversa inicial e proximidade.', highlights: ['Agenda', 'Mensagem', 'Relacionamento'] },
+      { category: 'Marca pessoal', title: 'Visual refinado', description: 'Estetica premium sem perder seriedade e legibilidade.', highlights: ['Elegante', 'Limpo', 'Responsivo'] },
+    ],
+    projects: [
+      { id: 1, type: 'Presenca', title: 'Hero de credibilidade', summary: 'Abertura para consolidar imagem e proposta.', details: 'Ideal para medicos, advogados, consultores e especialistas.', technologies: ['Autoridade', 'Imagem', 'CTA'] },
+      { id: 2, type: 'Servico', title: 'Blocos de atendimento', summary: 'Secoes que explicam servicos e areas de atuacao.', details: 'Organiza o conteudo sem sobrecarregar a pagina.', technologies: ['Servico', 'Hierarquia', 'UX'] },
+      { id: 3, type: 'Contato', title: 'Formulario leve', summary: 'Fechamento preparado para conversas iniciais.', details: 'Funciona bem para agenda, consulta ou avaliacao.', technologies: ['Agenda', 'Contato', 'Lead'] },
+    ],
+    recommendations: [
+      { name: 'Paula Nogueira', role: 'Advogada', company: 'Nogueira Legal', quote: 'A estrutura ficou muito mais confiavel e profissional.' },
+      { name: 'Dr. Felipe Monteiro', role: 'Medico', company: 'Clinica Prisma', quote: 'A pagina transmite seriedade sem ficar fria demais.' },
+      { name: 'Helena Duarte', role: 'Consultora', company: 'HD Advisory', quote: 'Deixa a proposta muito mais clara e elegante.' },
+    ],
+    contactFocus: ['Agendamento inicial', 'Avaliacao do caso', 'Atendimento consultivo'],
+    footerLabel: 'Vamos apresentar seu trabalho com mais confianca',
+  },
+};
+
+const genericPreset: BusinessPreset = {
+  heroTitle: 'Construa uma landing page com a mesma linguagem premium do sistema',
+  heroSubtitle: 'Atmosfera tecnologica, superficies glass e narrativa clara.',
+  heroDescription: 'O preview organiza conteudo, acentos visuais e secoes principais para gerar algo mais personalizado a cada escolha.',
+  cta: 'Comecar agora',
+  image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1400&h=900&fit=crop',
+  metrics: ['Tema customizado', 'Secoes responsivas', 'Mais identidade'],
+  services: [
+    { category: 'Estrutura', title: 'Secoes com respiro', description: 'Composicao pensada para leitura clara e impacto visual.', highlights: ['Editorial', 'Premium', 'Responsivo'] },
+    { category: 'Visual', title: 'Glass e gradiente', description: 'Paleta, glows e superfícies conectadas ao sistema original.', highlights: ['Glass', 'Glow', 'Grid'] },
+    { category: 'Conversao', title: 'CTA em evidencia', description: 'Botoes, cards e fechamento priorizam a principal acao da pagina.', highlights: ['CTA', 'Fluxo', 'Hierarquia'] },
+  ],
+  projects: [
+    { id: 1, type: 'Landing', title: 'Pagina principal', summary: 'Estrutura orientada a oferta, narrativa e contato.', details: 'Serve como base para negocios, profissionais e produtos digitais.', technologies: ['Hero', 'Cards', 'CTA'] },
+    { id: 2, type: 'Preview', title: 'Blocos customizados', summary: 'O preview responde a layout, estilo e cor selecionados.', details: 'As secoes mudam para mostrar como a estrutura final pode se adaptar.', technologies: ['Layout', 'Estilo', 'Tema'] },
+    { id: 3, type: 'Contato', title: 'Fechamento funcional', summary: 'Formulario e CTA com visual coerente ao restante da pagina.', details: 'Mantem a mesma atmosfera do primeiro ao ultimo bloco.', technologies: ['Contato', 'Lead', 'Conversao'] },
+  ],
+  recommendations: [
+    { name: 'Mariana Costa', role: 'Product Designer', company: 'Studio Norte', quote: 'A apresentacao ficou muito mais solida e com cara de produto premium.' },
+    { name: 'Rafael Mendes', role: 'Founder', company: 'LeadOps', quote: 'O layout transmite clareza e valor logo no primeiro scroll.' },
+    { name: 'Camila Rocha', role: 'Project Manager', company: 'Nova Stack', quote: 'A identidade visual ajuda bastante a diferenciar do visual comum de template.' },
+  ],
+  contactFocus: ['Descoberta inicial', 'Objetivo da pagina', 'Canal de contato'],
+  footerLabel: 'Pronto para transformar a landing em algo mais autoral',
+};
+
+const stylePresets: Record<EstiloVisual, StylePreset> = {
+  moderno: {
+    heroLabel: 'Sistema visual aplicado',
+    supportTags: ['Glassmorphism equilibrado', 'Grid tecnico', 'CTA premium'],
+    fontFamily: 'Space Grotesk, Trebuchet MS, sans-serif',
+    bodyFontFamily: 'Outfit, Segoe UI, sans-serif',
+    radius: 28,
+    imageRadius: 22,
+    sectionSpacing: 10,
+    cardPadding: 3,
+    titleWeight: 700,
+    titleTracking: '-0.04em',
+    lineStyle: 'solid',
+    glowOpacity: 0.22,
+    chipOpacity: 1,
+    cardGradient: 'linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.012))',
+  },
+  classico: {
+    heroLabel: 'Direcao mais classica',
+    supportTags: ['Hierarquia forte', 'Tom sobrio', 'Mais confianca'],
+    fontFamily: 'Outfit, Segoe UI, sans-serif',
+    bodyFontFamily: 'Outfit, Segoe UI, sans-serif',
+    radius: 22,
+    imageRadius: 18,
+    sectionSpacing: 9,
+    cardPadding: 3,
+    titleWeight: 600,
+    titleTracking: '-0.02em',
+    lineStyle: 'solid',
+    glowOpacity: 0.12,
+    chipOpacity: 0.9,
+    cardGradient: 'linear-gradient(180deg, rgba(255,255,255,0.028), rgba(255,255,255,0.01))',
+  },
+  minimalista: {
+    heroLabel: 'Direcao minimalista',
+    supportTags: ['Menos ruido', 'Mais respiro', 'Conteudo em foco'],
+    fontFamily: 'Outfit, Segoe UI, sans-serif',
+    bodyFontFamily: 'Outfit, Segoe UI, sans-serif',
+    radius: 18,
+    imageRadius: 16,
+    sectionSpacing: 12,
+    cardPadding: 2.5,
+    titleWeight: 600,
+    titleTracking: '-0.02em',
+    lineStyle: 'solid',
+    glowOpacity: 0.08,
+    chipOpacity: 0.84,
+    cardGradient: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.006))',
+  },
+  vibrante: {
+    heroLabel: 'Direcao vibrante',
+    supportTags: ['Mais contraste', 'Acentos fortes', 'Energia visual'],
+    fontFamily: 'Space Grotesk, Trebuchet MS, sans-serif',
+    bodyFontFamily: 'Outfit, Segoe UI, sans-serif',
+    radius: 30,
+    imageRadius: 24,
+    sectionSpacing: 10,
+    cardPadding: 3.25,
+    titleWeight: 700,
+    titleTracking: '-0.05em',
+    lineStyle: 'dashed',
+    glowOpacity: 0.3,
+    chipOpacity: 1,
+    cardGradient: 'linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.016))',
+  },
+  corporativo: {
+    heroLabel: 'Direcao corporativa',
+    supportTags: ['Tom profissional', 'Mais objetividade', 'Apresentacao institucional'],
+    fontFamily: 'Space Grotesk, Trebuchet MS, sans-serif',
+    bodyFontFamily: 'Outfit, Segoe UI, sans-serif',
+    radius: 20,
+    imageRadius: 18,
+    sectionSpacing: 8,
+    cardPadding: 2.75,
+    titleWeight: 600,
+    titleTracking: '-0.02em',
+    lineStyle: 'solid',
+    glowOpacity: 0.1,
+    chipOpacity: 0.88,
+    cardGradient: 'linear-gradient(180deg, rgba(255,255,255,0.024), rgba(255,255,255,0.01))',
+  },
+  criativo: {
+    heroLabel: 'Direcao criativa',
+    supportTags: ['Mais personalidade', 'Ritmo visual', 'Presenca autoral'],
+    fontFamily: 'Space Grotesk, Trebuchet MS, sans-serif',
+    bodyFontFamily: 'Outfit, Segoe UI, sans-serif',
+    radius: 34,
+    imageRadius: 28,
+    sectionSpacing: 11,
+    cardPadding: 3.25,
+    titleWeight: 700,
+    titleTracking: '-0.045em',
+    lineStyle: 'dashed',
+    glowOpacity: 0.26,
+    chipOpacity: 1,
+    cardGradient: 'linear-gradient(180deg, rgba(255,255,255,0.036), rgba(255,255,255,0.014))',
+  },
+};
+
+const getHeroImage = (images: ImagemUpload[], fallback: string) => images.find((image) => image.tipo === 'hero')?.preview ?? fallback;
+const getLogoImage = (images: ImagemUpload[]) => images.find((image) => image.tipo === 'logo')?.preview;
+const getGalleryImages = (images: ImagemUpload[]) => images.filter((image) => image.tipo === 'galeria').slice(0, 6);
+const getProductImages = (images: ImagemUpload[]) => images.filter((image) => image.tipo === 'produto');
 
 const LandingPreview: React.FC = () => {
   const { config, darkMode } = useLandingBuilder();
-  const primaryColor = CORES_PRIMARIAS[config.corPrimaria] || '#1976d2';
-  
-  const [selectedProduto, setSelectedProduto] = useState<{nome: string; descricao: string; preco: string; imagem?: string} | null>(null);
+  const palette = getThemePalette(darkMode, config.corPrimaria);
+  const accent = getPrimaryAccent(config.corPrimaria);
+  const businessPreset = config.tipoNegocio ? businessPresets[config.tipoNegocio] : genericPreset;
+  const stylePreset = config.estiloVisual ? stylePresets[config.estiloVisual] : stylePresets.moderno;
+  const layoutMode: LayoutType = config.layout ?? 'hero-split';
 
-  const heroImage = config.imagens.find((i) => i.tipo === 'hero')?.preview;
-  const logoImage = config.imagens.find((i) => i.tipo === 'logo')?.preview;
-  const galeriaImages = config.imagens.filter((i) => i.tipo === 'galeria');
-  const produtoImages = config.imagens.filter((i) => i.tipo === 'produto');
+  const heroImage = getHeroImage(config.imagens, businessPreset.image);
+  const logoImage = getLogoImage(config.imagens);
+  const galleryImages = getGalleryImages(config.imagens);
+  const productImages = getProductImages(config.imagens);
+  const [selectedProject, setSelectedProject] = useState<(ProjectCard & { image: string }) | null>(null);
 
-  const bgSecondary = darkMode ? '#121220' : 'grey.50';
-  const textPrimary = darkMode ? 'white' : 'inherit';
-  const textSecondary = darkMode ? 'grey.400' : 'text.secondary';
-  const cardBg = darkMode ? '#252542' : 'background.paper';
+  const title = config.titulo || businessPreset.heroTitle;
+  const subtitle = config.subtitulo || businessPreset.heroSubtitle;
+  const description = config.descricao || businessPreset.heroDescription;
+  const cta = config.ctaTexto || businessPreset.cta;
 
-  const getDefaultContent = () => {
-    switch (config.tipoNegocio) {
-      case 'ecommerce':
-        return {
-          titulo: 'Sua Loja Online',
-          subtitulo: 'Os melhores produtos com entrega para todo o Brasil',
-          descricao: 'Oferecemos produtos de qualidade com preço justo. Compre online e receba no conforto da sua casa.',
-          ctaTexto: 'Comprar Agora',
-          heroImageFinal: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-      case 'servico':
-        return {
-          titulo: 'Soluções Profissionais',
-          subtitulo: 'Serviços especializados para sua empresa',
-          descricao: 'Equipe qualificada pronta para atender suas necessidades. Entre em contato e peça um orçamento.',
-          ctaTexto: 'Solicitar Orçamento',
-          heroImageFinal: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-      case 'portfolio':
-        return {
-          titulo: 'Meu Portfólio',
-          subtitulo: 'Projetos e Trabalhos',
-          descricao: 'Conheça meus trabalhos e projetos. Estou disponível para novas parcerias e oportunidades.',
-          ctaTexto: 'Ver Projetos',
-          heroImageFinal: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-      case 'startup':
-        return {
-          titulo: 'Inovação que Transforma',
-          subtitulo: 'Tecnologia de ponta para o seu negócio',
-          descricao: 'Estamos revolucionando o mercado com soluções inovadoras. Junte-se a nós nessa jornada.',
-          ctaTexto: 'Saiba Mais',
-          heroImageFinal: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-      case 'restaurante':
-        return {
-          titulo: 'Sabores Inesquecíveis',
-          subtitulo: 'A melhor gastronomia da região',
-          descricao: 'Ambiente acolhedor, pratos executivos e um cardápio variadas. Reserve sua mesa agora!',
-          ctaTexto: 'Fazer Reserva',
-          heroImageFinal: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-      case 'profissional':
-        return {
-          titulo: 'Serviços Profissionais',
-          subtitulo: 'Experiência e qualidade ao seu dispor',
-          descricao: 'Atendimento personalizado e especializado. Marque sua consulta e conheça nossos serviços.',
-          ctaTexto: 'Agendar Consulta',
-          heroImageFinal: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-      default:
-        return {
-          titulo: config.titulo || 'Transforme sua Presença Online',
-          subtitulo: config.subtitulo || 'Crie landing pages profissionais em minutos',
-          descricao: config.descricao || 'Nossa plataforma oferece as melhores ferramentas para você criar presença digital rapidamente.',
-          ctaTexto: config.ctaTexto || 'Começar Agora',
-          heroImageFinal: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop',
-          logoImageFinal: null,
-        };
-    }
+  const sectionTitleSx = {
+    ...getSectionTitleSx(palette),
+    fontFamily: stylePreset.fontFamily,
+    fontWeight: stylePreset.titleWeight,
+    letterSpacing: stylePreset.titleTracking,
   };
 
-  const defaults = getDefaultContent();
-  const titulo = config.titulo || defaults.titulo;
-  const subtitulo = config.subtitulo || defaults.subtitulo;
-  const descricao = config.descricao || defaults.descricao;
-  const ctaTexto = config.ctaTexto || defaults.ctaTexto;
-  const heroImageFinalDefault = defaults.heroImageFinal;
-  const logoImageDefault = defaults.logoImageFinal;
-
-  const heroImageFinal = heroImage || heroImageFinalDefault;
-  const logoImageFinal = logoImage || logoImageDefault;
-
-  const getPlaceholderBg = () => {
-    const lightness = config.estiloVisual === 'minimalista' ? 90 : 
-                     config.estiloVisual === 'classico' ? 85 :
-                     config.estiloVisual === 'vibrante' ? 80 : 85;
-    return `hsl(${config.corPrimaria ? 
-      ({ blue: 210, green: 120, red: 0, purple: 280, orange: 25, teal: 170, pink: 330, indigo: 240 }[config.corPrimaria] || 210) 
-      : 210}, 60%, ${lightness}%)`;
+  const bodyTextSx = {
+    ...getMutedTextSx(palette),
+    fontFamily: stylePreset.bodyFontFamily,
   };
 
-  const renderPlaceholder = (height: number, label?: string) => (
-    <Box
-      sx={{
-        height,
-        bgcolor: getPlaceholderBg(),
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 1,
-      }}
-    >
-      {label && (
-        <Typography variant="body2" color="text.secondary">
-          {label}
-        </Typography>
-      )}
-    </Box>
+  const surfaceSx = {
+    borderRadius: `${stylePreset.radius}px`,
+    background: stylePreset.cardGradient,
+  };
+
+  const cardSx = {
+    ...getGlassCardSx(darkMode, false, config.corPrimaria),
+    borderRadius: `${stylePreset.radius}px`,
+    background: stylePreset.cardGradient,
+  };
+
+  const supportTags = useMemo(
+    () => [...businessPreset.metrics, ...stylePreset.supportTags].slice(0, 4),
+    [businessPreset.metrics, stylePreset.supportTags],
   );
 
-  const getFontFamily = () => {
-    switch (config.estiloVisual) {
-      case 'moderno': return 'Roboto, sans-serif';
-      case 'classico': return 'Georgia, serif';
-      case 'minimalista': return 'Arial, sans-serif';
-      case 'vibrante': return 'Verdana, sans-serif';
-      case 'corporativo': return 'Helvetica, Arial, sans-serif';
-      case 'criativo': return 'Courier New, monospace';
-      default: return 'Roboto, sans-serif';
-    }
-  };
+  const projectCards = useMemo(
+    () =>
+      businessPreset.projects.map((project, index) => ({
+        ...project,
+        summary: `${project.summary} ${businessPreset.metrics[index % businessPreset.metrics.length]}.`,
+        details: `${project.details} O estilo ${config.estiloVisual ?? 'moderno'} altera tipografia, borda e ritmo visual; o layout ${layoutMode} reorganiza a hierarquia principal da pagina.`,
+      })),
+    [businessPreset.metrics, businessPreset.projects, config.estiloVisual, layoutMode],
+  );
 
-  const renderHeroCentered = () => (
-    <Box
-      sx={{
-        minHeight: '80vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        bgcolor: heroImageFinal ? 'transparent' : primaryColor,
-        backgroundImage: heroImageFinal ? `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${heroImageFinal})` : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        color: 'white',
-        py: 10,
-        px: 3,
-      }}
-    >
-      {logoImageFinal && (
-        <Box component="img" src={logoImageFinal} alt="Logo" sx={{ height: 80, mb: 3 }} />
-      )}
-      <Typography variant="h2" fontWeight="bold" sx={{ fontFamily: getFontFamily(), mb: 2, maxWidth: 800 }}>
-        {titulo}
+  const showRail = layoutMode === 'sidebar';
+  const centeredHero = layoutMode === 'hero-centered';
+  const fullHero = layoutMode === 'hero-full';
+  const gridLayout = layoutMode === 'grid';
+  const contentWidth = centeredHero ? 12 : fullHero ? 8 : 7;
+
+  const railItems = ['Sobre', 'Servicos', 'Projetos', 'Reviews', 'Contato'];
+
+  const heroTextBlock = (
+    <Box sx={{ textAlign: centeredHero ? 'center' : 'left' }}>
+      <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: centeredHero ? 'center' : 'flex-start' }}>
+        {stylePreset.heroLabel}
       </Typography>
-      <Typography variant="h5" sx={{ mb: 4, maxWidth: 600, opacity: 0.9 }}>
-        {subtitulo}
+      <Typography variant="h1" sx={{ ...sectionTitleSx, mt: 2, fontSize: { xs: centeredHero ? '2.6rem' : '2.8rem', md: fullHero ? '5.2rem' : '4.7rem' }, mx: centeredHero ? 'auto' : 0, maxWidth: centeredHero ? 860 : 760 }}>
+        {title}
       </Typography>
-      <Button
-        variant="contained"
-        size="large"
-        endIcon={<ArrowForwardIcon />}
-        sx={{
-          bgcolor: 'white',
-          color: primaryColor,
-          fontWeight: 'bold',
-          px: 5,
-          py: 1.5,
-          fontSize: '1.1rem',
-          '&:hover': { bgcolor: 'grey.100' },
-        }}
-      >
-        {ctaTexto}
-      </Button>
-    </Box>
-  );
+      <Typography variant="h5" sx={{ mt: 1.5, color: palette.textMain, fontFamily: stylePreset.bodyFontFamily, maxWidth: 720, mx: centeredHero ? 'auto' : 0 }}>
+        {subtitle}
+      </Typography>
+      <Typography variant="body1" sx={{ ...bodyTextSx, mt: 2.5, maxWidth: 660, mx: centeredHero ? 'auto' : 0 }}>
+        {description}
+      </Typography>
 
-  const renderHeroSplit = () => (
-    <Box sx={{ minHeight: '80vh', display: 'flex' }}>
-      <Box
-        sx={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          px: 8,
-          bgcolor: primaryColor,
-          color: 'white',
-        }}
-      >
-        {logoImageFinal && (
-          <Box component="img" src={logoImageFinal} alt="Logo" sx={{ height: 60, mb: 3 }} />
-        )}
-        <Typography variant="h2" fontWeight="bold" sx={{ fontFamily: getFontFamily(), mb: 2 }}>
-          {titulo}
-        </Typography>
-        <Typography variant="h5" sx={{ mb: 4, opacity: 0.9 }}>
-          {subtitulo}
-        </Typography>
-        <Button
-          variant="contained"
-          size="large"
-          endIcon={<ArrowForwardIcon />}
-          sx={{
-            bgcolor: 'white',
-            color: primaryColor,
-            fontWeight: 'bold',
-            px: 5,
-            py: 1.5,
-            alignSelf: 'flex-start',
-          }}
-        >
-          {ctaTexto}
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4, justifyContent: centeredHero ? 'center' : 'flex-start' }}>
+        <Button variant="contained" endIcon={<ArrowForwardIcon />} sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}>
+          {cta}
         </Button>
-      </Box>
-      <Box
-        sx={{
-          flex: 1,
-          backgroundImage: heroImageFinal ? `url(${heroImageFinal})` : `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 100%)`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-    </Box>
-  );
-
-  const renderHeroFull = () => (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        backgroundImage: heroImageFinal ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${heroImageFinal})` : `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 100%)`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'white',
-      }}
-    >
-      <Container maxWidth="md" sx={{ textAlign: 'center' }}>
-        {logoImageFinal && (
-          <Box component="img" src={logoImageFinal} alt="Logo" sx={{ height: 100, mb: 4 }} />
-        )}
-        <Typography variant="h1" fontWeight="bold" sx={{ fontFamily: getFontFamily(), mb: 3 }}>
-          {titulo}
-        </Typography>
-        <Typography variant="h4" sx={{ mb: 5, opacity: 0.9 }}>
-          {subtitulo}
-        </Typography>
-        <Button
-          variant="contained"
-          size="large"
-          endIcon={<ArrowForwardIcon />}
-          sx={{
-            bgcolor: 'white',
-            color: primaryColor,
-            fontWeight: 'bold',
-            px: 6,
-            py: 2,
-            fontSize: '1.2rem',
-          }}
-        >
-          {ctaTexto}
+        <Button variant="outlined" sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}>
+          {config.tipoNegocio === 'startup' ? 'Ver produto' : 'Falar comigo'}
         </Button>
-      </Container>
-    </Box>
-  );
+      </Stack>
 
-  const renderGrid = () => (
-    <Box>
-      {renderHeroSplit()}
-      <Container sx={{ py: 8 }}>
-        <Typography variant="h4" fontWeight="bold" align="center" gutterBottom sx={{ fontFamily: getFontFamily() }}>
-          Nossos Produtos
-        </Typography>
-        <Grid container spacing={3} sx={{ mt: 2 }}>
-          {produtoImages.length > 0 ? produtoImages.slice(0, 6).map((img, idx) => (
-            <Grid key={img.id} size={{ xs: 12, sm: 6, md: 4 }}>
-              <Card sx={{ height: '100%' }}>
-                <CardMedia component="img" height="200" image={img.preview} />
-                <CardContent>
-                  <Typography variant="h6">Produto {idx + 1}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Descrição do produto
-                  </Typography>
-                  <Button size="small" sx={{ mt: 1, color: primaryColor }}>
-                    Ver detalhes
-                  </Button>
-                </CardContent>
-              </Card>
-            </Grid>
-          )) : (
-            [...Array(6)].map((_, idx) => (
-              <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
-                <Card sx={{ height: '100%' }}>
-                  {renderPlaceholder(200, 'Produto')}
-                  <CardContent>
-                    <Typography variant="h6">Produto {idx + 1}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Descrição do produto
-                    </Typography>
-                    <Button size="small" sx={{ mt: 1, color: primaryColor }}>
-                      Ver detalhes
-                    </Button>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))
-          )}
-        </Grid>
-      </Container>
-    </Box>
-  );
-
-  const renderSidebar = () => (
-    <Box sx={{ minHeight: '100vh', display: 'flex' }}>
-      <Box
-        sx={{
-          width: 280,
-          bgcolor: primaryColor,
-          color: 'white',
-          p: 3,
-          position: 'fixed',
-          height: '100vh',
-          left: 0,
-          top: 0,
-        }}
-      >
-        {logoImageFinal ? (
-          <Box component="img" src={logoImageFinal} alt="Logo" sx={{ height: 60, mb: 4 }} />
-        ) : (
-          <Typography variant="h5" fontWeight="bold" sx={{ mb: 4 }}>Logo</Typography>
-        )}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {['Início', 'Sobre', 'Serviços', 'Contato'].map((item) => (
-            <Typography key={item} variant="body1" sx={{ cursor: 'pointer', '&:hover': { opacity: 0.8 } }}>
+      <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 4, justifyContent: centeredHero ? 'center' : 'flex-start' }}>
+        {supportTags.map((item) => (
+          <Box
+            key={item}
+            sx={{
+              borderRadius: 999,
+              border: `1px ${stylePreset.lineStyle} ${accent.solid}55`,
+              backgroundColor: `${accent.solid}${darkMode ? '18' : '12'}`,
+              px: 1.8,
+              py: 1,
+              opacity: stylePreset.chipOpacity,
+            }}
+          >
+            <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
               {item}
             </Typography>
-          ))}
-        </Box>
-      </Box>
-      <Box sx={{ ml: '280px', flex: 1 }}>
-        <Box
-          sx={{
-            minHeight: '60vh',
-            backgroundImage: heroImageFinal ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${heroImageFinal})` : `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 100%)`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            px: 3,
-          }}
-        >
-          <Container maxWidth="md" sx={{ textAlign: 'center', py: 10 }}>
-            <Typography variant="h2" fontWeight="bold" sx={{ fontFamily: getFontFamily(), mb: 2 }}>
-              {titulo}
-            </Typography>
-            <Typography variant="h5" sx={{ mb: 4 }}>
-              {subtitulo}
-            </Typography>
-            <Button
-              variant="contained"
-              size="large"
-              sx={{ bgcolor: primaryColor, px: 5 }}
-            >
-              {ctaTexto}
-            </Button>
-          </Container>
-        </Box>
-        <Container sx={{ py: 8 }}>
-          <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ fontFamily: getFontFamily() }}>
-            Sobre Nós
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            {descricao}
-          </Typography>
-        </Container>
-      </Box>
+          </Box>
+        ))}
+      </Stack>
     </Box>
-  );
-
-  const getServicos = () => {
-    switch (config.tipoNegocio) {
-      case 'ecommerce':
-        return [
-          { titulo: 'Entrega Rápida', descricao: 'Entregamos em todo o Brasil' },
-          { titulo: 'Pagamento Seguro', descricao: 'Diversas formas de pagamento' },
-          { titulo: 'Qualidade Garantida', descricao: 'Produtos selecionados' },
-          { titulo: 'Suporte Online', descricao: 'Atendimento 24/7' },
-        ];
-      case 'servico':
-        return [
-          { titulo: 'Atendimento Personalizado', descricao: 'Soluções sob medida' },
-          { titulo: 'Profissionais Qualificados', descricao: 'Equipe especializada' },
-          { titulo: 'Pontualidade', descricao: 'Respeito ao prazo' },
-          { titulo: 'Garantia de Serviço', descricao: 'Satisfação garantida' },
-        ];
-      case 'portfolio':
-        return [
-          { titulo: 'Projetos Únicos', descricao: 'Criatividade exclusiva' },
-          { titulo: 'Qualidade Profissional', descricao: 'Alto padrão de qualidade' },
-          { titulo: 'Prazo Entregue', descricao: 'Cronograma respeitado' },
-          { titulo: 'Follow-up', descricao: 'Acompanhamento completo' },
-        ];
-      case 'startup':
-        return [
-          { titulo: 'Tecnologia Inovadora', descricao: 'Soluções de ponta' },
-          { titulo: 'Escalabilidade', descricao: 'Cresça sem limites' },
-          { titulo: 'Segurança', descricao: 'Dados protegidos' },
-          { titulo: 'Suporte 24/7', descricao: ' sempre disponível' },
-        ];
-      case 'restaurante':
-        return [
-          { titulo: 'Ingredients Frescos', descricao: 'Qualidade garantida' },
-          { titulo: 'Ambiente Acolhedor', descricao: 'Conforto para toda família' },
-          { titulo: 'Reservas Online', descricao: 'Agende pelo site' },
-          { titulo: 'Eventos', descricao: 'Aniversários e confraternizações' },
-        ];
-      case 'profissional':
-        return [
-          { titulo: 'Atendimento Especializado', descricao: 'Expertise no setor' },
-          { titulo: 'Consulta Online', descricao: 'Atendimento remoto' },
-          { titulo: 'Horário Flexível', descricao: 'Agende seu horário' },
-          { titulo: 'Confidencialidade', descricao: 'Privacidade garantida' },
-        ];
-      default:
-        return [
-          { titulo: 'Qualidade', descricao: 'Melhor atendimento' },
-          { titulo: 'Precisão', descricao: 'Resultados assertivos' },
-          { titulo: 'Compromisso', descricao: 'Satisfação do cliente' },
-          { titulo: 'Inovação', descricao: 'Sempre atualizado' },
-        ];
-    }
-  };
-
-  const getDepoimentos = () => [
-    { nome: 'Cliente Satisfeito', texto: 'Excelente trabalho! Recomendo para todos.', nota: 5 },
-    { nome: 'Maria Silva', texto: 'Profissional muito competente e dedicado.', nota: 5 },
-    { nome: 'João Santos', texto: 'Superou todas as expectativas. Muito obrigado!', nota: 5 },
-  ];
-
-  const servicos = getServicos();
-  const depoimentos = getDepoimentos();
-
-  const isLayoutGrid = config.layout === 'grid';
-
-  const renderContent = () => (
-    <>
-      {config.layout === 'hero-centered' && renderHeroCentered()}
-      {config.layout === 'hero-split' && renderHeroSplit()}
-      {config.layout === 'hero-full' && renderHeroFull()}
-      {config.layout === 'grid' && renderGrid()}
-      {config.layout === 'sidebar' && renderSidebar()}
-
-      <Box sx={{ py: 10, bgcolor: bgSecondary, position: 'relative', overflow: 'hidden' }}>
-        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', bgcolor: primaryColor }} />
-        <Container maxWidth="lg">
-          <Grid container spacing={6} alignItems="center">
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography variant="h3" fontWeight="bold" gutterBottom sx={{ color: textPrimary, fontFamily: getFontFamily() }}>
-                Sobre Nós
-              </Typography>
-              <Typography variant="h6" fontWeight="medium" sx={{ color: primaryColor, mb: 2 }}>
-                {titulo}
-              </Typography>
-              <Typography variant="body1" sx={{ color: textSecondary, mb: 3, lineHeight: 1.8 }}>
-                {descricao}
-              </Typography>
-              <Typography variant="body1" sx={{ color: textSecondary, mb: 4, lineHeight: 1.8 }}>
-                Nossa empresa foi fundada com o propósito de oferecer as melhores soluções para nossos clientes. 
-                Ao longo dos anos, construímos uma reputação sólida baseada em qualidade, inovação e compromisso 
-                com resultados. Nossa equipe é formada por profissionais dedicados e especializados.
-              </Typography>
-              <Grid container spacing={3}>
-                <Grid size={{ xs: 4 }}>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="h3" fontWeight="bold" sx={{ color: primaryColor }}>5+</Typography>
-                    <Typography variant="body2" sx={{ color: textSecondary }}>Anos de experiência</Typography>
-                  </Box>
-                </Grid>
-                <Grid size={{ xs: 4 }}>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="h3" fontWeight="bold" sx={{ color: primaryColor }}>500+</Typography>
-                    <Typography variant="body2" sx={{ color: textSecondary }}>Clientes satisfeitos</Typography>
-                  </Box>
-                </Grid>
-                <Grid size={{ xs: 4 }}>
-                  <Box sx={{ textAlign: 'center' }}>
-                    <Typography variant="h3" fontWeight="bold" sx={{ color: primaryColor }}>100%</Typography>
-                    <Typography variant="body2" sx={{ color: textSecondary }}>Qualidade garantida</Typography>
-                  </Box>
-                </Grid>
-              </Grid>
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Card sx={{ p: 4, borderRadius: 4, boxShadow: 4, bgcolor: cardBg }}>
-                <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ color: textPrimary }}>
-                  Nossa Missão
-                </Typography>
-                <Typography variant="body1" sx={{ color: textSecondary, mb: 3, fontStyle: 'italic' }}>
-                  "Proporcionar a melhor experiência aos nossos clientes, superando expectativas 
-                  e construindo relationships duradouras baseadas em confiança e resultados."
-                </Typography>
-                <Box sx={{ borderLeft: `4px solid ${primaryColor}`, pl: 2, py: 2 }}>
-                  <Typography variant="body2" sx={{ color: textSecondary }}>
-                    <strong style={{ color: textPrimary }}>Valores:</strong> Compromisso com a excelência, 
-                    inovação constante, transparência em todas as relações e foco no sucesso do cliente.
-                  </Typography>
-                </Box>
-              </Card>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
-
-      <Box sx={{ bgcolor: bgSecondary, py: 8 }}>
-        <Container>
-          <Typography variant="h4" fontWeight="bold" align="center" gutterBottom sx={{ fontFamily: getFontFamily(), color: textPrimary }}>
-            Nossos Serviços
-          </Typography>
-          <Typography variant="body1" align="center" sx={{ color: textSecondary, mb: 4, maxWidth: 600, mx: 'auto' }}>
-            O que oferecemos para você
-          </Typography>
-          <Grid container spacing={3}>
-            {servicos.map((servico, idx) => (
-              <Grid key={idx} size={{ xs: 12, sm: 6, md: 3 }}>
-                <Card sx={{ height: '100%', p: 2, textAlign: 'center', borderRadius: 2, boxShadow: 1, bgcolor: cardBg, '&:hover': { boxShadow: 4, transform: 'translateY(-4px)' }, transition: 'all 0.3s' }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-                    <CheckCircleIcon sx={{ fontSize: 40, color: primaryColor }} />
-                  </Box>
-                  <Typography variant="h6" fontWeight="bold" gutterBottom sx={{ color: textPrimary }}>
-                    {servico.titulo}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: textSecondary }}>
-                    {servico.descricao}
-                  </Typography>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
-
-      {!isLayoutGrid && (
-        <Box sx={{ py: 10, bgcolor: bgSecondary, position: 'relative' }}>
-          <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', bgcolor: primaryColor }} />
-          <Container maxWidth="lg">
-            <Typography variant="h3" fontWeight="bold" align="center" gutterBottom sx={{ color: textPrimary, mb: 1 }}>
-              Nossos Produtos
-            </Typography>
-            <Typography variant="body1" align="center" sx={{ color: textSecondary, mb: 4 }}>
-              conheça nossos principais produtos e serviços
-            </Typography>
-            <Grid container spacing={3}>
-              {defaultProdutos.map((produto, idx) => (
-                <Grid key={produto.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <Card 
-                    onClick={() => setSelectedProduto({ ...produto, imagem: produtoImages[idx]?.preview || getDefaultContent().heroImageFinal })}
-                    sx={{ 
-                      height: '100%', 
-                      borderRadius: 3, 
-                      boxShadow: 2, 
-                      bgcolor: cardBg,
-                      cursor: 'pointer',
-                      transition: 'all 0.3s ease',
-                      overflow: 'hidden',
-                      '&:hover': { 
-                        boxShadow: 6, 
-                        transform: 'translateY(-8px)'
-                      }
-                    }}
-                  >
-                    <Box sx={{ position: 'relative', height: 200 }}>
-                      {produtoImages[idx]?.preview ? (
-                        <CardMedia component="img" height="200" image={produtoImages[idx].preview} />
-                      ) : (
-                        <Box sx={{ 
-                          height: '100%', 
-                          bgcolor: getPlaceholderBg(), 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'center',
-                          backgroundImage: `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url(https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=300&fit=crop)`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                        }}>
-                        </Box>
-                      )}
-                      <Box sx={{ 
-                        position: 'absolute', 
-                        bottom: 0, 
-                        left: 0, 
-                        right: 0, 
-                        bgcolor: 'rgba(0,0,0,0.7)', 
-                        py: 1,
-                        px: 2
-                      }}>
-                        <Typography variant="h6" sx={{ color: 'white', fontWeight: 'bold' }}>
-                          {produto.nome}
-                        </Typography>
-                      </Box>
-                    </Box>
-                    <CardContent>
-                      <Typography variant="h5" fontWeight="bold" sx={{ color: primaryColor, mb: 1 }}>
-                        {produto.preco}
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: textSecondary, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                        {produto.descricao}
-                      </Typography>
-                      <Button 
-                        size="small" 
-                        sx={{ mt: 2, color: primaryColor, fontWeight: 'bold' }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedProduto({ ...produto, imagem: produtoImages[idx]?.preview || getDefaultContent().heroImageFinal });
-                        }}
-                      >
-                        Ver detalhes
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-      )}
-
-      <Dialog 
-        open={!!selectedProduto} 
-        onClose={() => setSelectedProduto(null)}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{
-          sx: { borderRadius: 3, bgcolor: cardBg }
-        }}
-      >
-        {selectedProduto && (
-          <Grid container>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Box sx={{ 
-                height: { xs: 250, md: '100%' },
-                minHeight: 400,
-                backgroundImage: `url(${selectedProduto.imagem || getDefaultContent().heroImageFinal})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }} />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }} sx={{ p: 4 }}>
-              <IconButton
-                onClick={() => setSelectedProduto(null)}
-                sx={{ position: 'absolute', top: 8, right: 8 }}
-              >
-                <CloseIcon />
-              </IconButton>
-              <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ color: textPrimary }}>
-                {selectedProduto.nome}
-              </Typography>
-              <Typography variant="h4" fontWeight="bold" sx={{ color: primaryColor, mb: 3 }}>
-                {selectedProduto.preco}
-              </Typography>
-              <Typography variant="body1" sx={{ color: textSecondary, mb: 4, lineHeight: 1.8 }}>
-                {selectedProduto.descricao}
-              </Typography>
-              <Typography variant="body2" sx={{ color: textSecondary, mb: 4 }}>
-                Este produto foi desenvolvido com os mais altos padrões de qualidade. 
-                Garantimos satisfação total ou seu dinheiro de volta. Entre em contato 
-                para saber mais sobre condições e formas de pagamento.
-              </Typography>
-              <Button 
-                variant="contained" 
-                fullWidth 
-                size="large"
-                sx={{ 
-                  bgcolor: primaryColor, 
-                  py: 1.5,
-                  fontWeight: 'bold',
-                  '&:hover': { bgcolor: primaryColor, opacity: 0.9 }
-                }}
-              >
-                Comprar Agora
-              </Button>
-            </Grid>
-          </Grid>
-        )}
-      </Dialog>
-
-      <Box sx={{ py: 10, bgcolor: bgSecondary, position: 'relative' }}>
-        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', bgcolor: primaryColor }} />
-        <Container maxWidth="lg">
-          <Box sx={{ textAlign: 'center', mb: 6 }}>
-            <Typography variant="h3" fontWeight="bold" gutterBottom sx={{ color: textPrimary, fontFamily: getFontFamily() }}>
-              O que nossos clientes dizem
-            </Typography>
-            <Typography variant="body1" sx={{ color: textSecondary, maxWidth: 600, mx: 'auto' }}>
-              Descubra o que nossos clientes falam sobre nós
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-            <Card sx={{ p: 4, borderRadius: 4, boxShadow: 3, bgcolor: cardBg, width: { xs: '100%', md: '50%' }, alignSelf: 'flex-start', transition: 'all 0.3s ease', '&:hover': { boxShadow: 6, transform: 'translateY(-5px)' } }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                <Box sx={{ width: 50, height: 50, borderRadius: '50%', bgcolor: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '1.2rem' }}>
-                  {depoimentos[0].nome.charAt(0)}
-                </Box>
-                <Box>
-                  <Typography variant="h6" fontWeight="bold" sx={{ color: textPrimary }}>{depoimentos[0].nome}</Typography>
-                  <Box sx={{ display: 'flex' }}>
-                    {[...Array(depoimentos[0].nota)].map((_, i) => <StarIcon key={i} sx={{ color: '#ffc107', fontSize: 18 }} />)}
-                  </Box>
-                </Box>
-              </Box>
-              <Typography variant="body1" sx={{ color: textSecondary, fontStyle: 'italic', lineHeight: 1.8 }}>"{depoimentos[0].texto}"</Typography>
-            </Card>
-            <Card sx={{ p: 4, borderRadius: 4, boxShadow: 3, bgcolor: cardBg, width: { xs: '100%', md: '50%' }, alignSelf: 'flex-end', transition: 'all 0.3s ease', '&:hover': { boxShadow: 6, transform: 'translateY(-5px)' } }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                <Box sx={{ width: 50, height: 50, borderRadius: '50%', bgcolor: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '1.2rem' }}>
-                  {depoimentos[1].nome.charAt(0)}
-                </Box>
-                <Box>
-                  <Typography variant="h6" fontWeight="bold" sx={{ color: textPrimary }}>{depoimentos[1].nome}</Typography>
-                  <Box sx={{ display: 'flex' }}>
-                    {[...Array(depoimentos[1].nota)].map((_, i) => <StarIcon key={i} sx={{ color: '#ffc107', fontSize: 18 }} />)}
-                  </Box>
-                </Box>
-              </Box>
-              <Typography variant="body1" sx={{ color: textSecondary, fontStyle: 'italic', lineHeight: 1.8 }}>"{depoimentos[1].texto}"</Typography>
-            </Card>
-            <Card sx={{ p: 4, borderRadius: 4, boxShadow: 3, bgcolor: cardBg, width: { xs: '100%', md: '50%' }, alignSelf: 'flex-start', transition: 'all 0.3s ease', '&:hover': { boxShadow: 6, transform: 'translateY(-5px)' } }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                <Box sx={{ width: 50, height: 50, borderRadius: '50%', bgcolor: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '1.2rem' }}>
-                  {depoimentos[2].nome.charAt(0)}
-                </Box>
-                <Box>
-                  <Typography variant="h6" fontWeight="bold" sx={{ color: textPrimary }}>{depoimentos[2].nome}</Typography>
-                  <Box sx={{ display: 'flex' }}>
-                    {[...Array(depoimentos[2].nota)].map((_, i) => <StarIcon key={i} sx={{ color: '#ffc107', fontSize: 18 }} />)}
-                  </Box>
-                </Box>
-              </Box>
-              <Typography variant="body1" sx={{ color: textSecondary, fontStyle: 'italic', lineHeight: 1.8 }}>"{depoimentos[2].texto}"</Typography>
-            </Card>
-          </Box>
-        </Container>
-      </Box>
-
-      {galeriaImages.length > 0 && (
-        <Box sx={{ bgcolor: 'grey.50', py: 8 }}>
-          <Container>
-            <Typography variant="h4" fontWeight="bold" align="center" gutterBottom>
-              Galeria
-            </Typography>
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-              {galeriaImages.map((img) => (
-                <Grid key={img.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <CardMedia
-                    component="img"
-                    height="250"
-                    image={img.preview}
-                    sx={{ borderRadius: 2 }}
-                  />
-                </Grid>
-              ))}
-            </Grid>
-          </Container>
-        </Box>
-      )}
-
-      <Box sx={{ bgcolor: primaryColor, color: 'white', py: 10, position: 'relative', overflow: 'hidden' }}>
-        <Box sx={{ position: 'absolute', top: -50, right: -50, width: 200, height: 200, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.1)' }} />
-        <Box sx={{ position: 'absolute', bottom: -30, left: -30, width: 150, height: 150, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.05)' }} />
-        <Container maxWidth="lg">
-          <Grid container spacing={6} alignItems="center">
-            <Grid size={{ xs: 12, md: 5 }}>
-              <Typography variant="h3" fontWeight="bold" gutterBottom>
-                Entre em Contato
-              </Typography>
-              <Typography variant="h6" sx={{ mb: 4, opacity: 0.9 }}>
-                Estamos prontos para atender você. Preencha o formulário ou entre em contato diretamente.
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', p: 1.5, borderRadius: 2 }}>
-                    <EmailIcon />
-                  </Box>
-                  <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.8 }}>Email</Typography>
-                    <Typography fontWeight="medium">contato@empresa.com.br</Typography>
-                  </Box>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', p: 1.5, borderRadius: 2 }}>
-                    <PhoneIcon />
-                  </Box>
-                  <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.8 }}>Telefone</Typography>
-                    <Typography fontWeight="medium">(11) 99999-9999</Typography>
-                  </Box>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ bgcolor: 'rgba(255,255,255,0.2)', p: 1.5, borderRadius: 2 }}>
-                    <LocationOnIcon />
-                  </Box>
-                  <Box>
-                    <Typography variant="body2" sx={{ opacity: 0.8 }}>Endereço</Typography>
-                    <Typography fontWeight="medium">São Paulo, SP</Typography>
-                  </Box>
-                </Box>
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, md: 7 }}>
-              <Card sx={{ p: 4, borderRadius: 4, boxShadow: 4, bgcolor: cardBg }}>
-                <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ color: textPrimary }}>
-                  Envie uma mensagem
-                </Typography>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Seu Nome"
-                      placeholder="Digite seu nome"
-                      sx={{
-                        '& .MuiOutlinedInput-root': { 
-                          bgcolor: darkMode ? '#1a1a2e' : 'white',
-                          color: textPrimary,
-                          '& fieldset': { borderColor: darkMode ? 'rgba(255,255,255,0.2)' : 'grey.300' },
-                          '&:hover fieldset': { borderColor: primaryColor },
-                          '&.Mui-focused fieldset': { borderColor: primaryColor },
-                        },
-                        '& .MuiInputLabel-root': { color: textSecondary },
-                        '& .MuiInputLabel-root.Mui-focused': { color: primaryColor },
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Seu Email"
-                      placeholder="seu@email.com"
-                      sx={{
-                        '& .MuiOutlinedInput-root': { 
-                          bgcolor: darkMode ? '#1a1a2e' : 'white',
-                          color: textPrimary,
-                          '& fieldset': { borderColor: darkMode ? 'rgba(255,255,255,0.2)' : 'grey.300' },
-                          '&:hover fieldset': { borderColor: primaryColor },
-                          '&.Mui-focused fieldset': { borderColor: primaryColor },
-                        },
-                        '& .MuiInputLabel-root': { color: textSecondary },
-                        '& .MuiInputLabel-root.Mui-focused': { color: primaryColor },
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Telefone"
-                      placeholder="(11) 99999-9999"
-                      sx={{
-                        '& .MuiOutlinedInput-root': { 
-                          bgcolor: darkMode ? '#1a1a2e' : 'white',
-                          color: textPrimary,
-                          '& fieldset': { borderColor: darkMode ? 'rgba(255,255,255,0.2)' : 'grey.300' },
-                          '&:hover fieldset': { borderColor: primaryColor },
-                          '&.Mui-focused fieldset': { borderColor: primaryColor },
-                        },
-                        '& .MuiInputLabel-root': { color: textSecondary },
-                        '& .MuiInputLabel-root.Mui-focused': { color: primaryColor },
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <TextField
-                      fullWidth
-                      label="Assunto"
-                      placeholder="Sobre o que você quer falar?"
-                      sx={{
-                        '& .MuiOutlinedInput-root': { 
-                          bgcolor: darkMode ? '#1a1a2e' : 'white',
-                          color: textPrimary,
-                          '& fieldset': { borderColor: darkMode ? 'rgba(255,255,255,0.2)' : 'grey.300' },
-                          '&:hover fieldset': { borderColor: primaryColor },
-                          '&.Mui-focused fieldset': { borderColor: primaryColor },
-                        },
-                        '& .MuiInputLabel-root': { color: textSecondary },
-                        '& .MuiInputLabel-root.Mui-focused': { color: primaryColor },
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      fullWidth
-                      label="Mensagem"
-                      placeholder="Digite sua mensagem..."
-                      multiline
-                      rows={4}
-                      sx={{
-                        '& .MuiOutlinedInput-root': { 
-                          bgcolor: darkMode ? '#1a1a2e' : 'white',
-                          color: textPrimary,
-                          '& fieldset': { borderColor: darkMode ? 'rgba(255,255,255,0.2)' : 'grey.300' },
-                          '&:hover fieldset': { borderColor: primaryColor },
-                          '&.Mui-focused fieldset': { borderColor: primaryColor },
-                        },
-                        '& .MuiInputLabel-root': { color: textSecondary },
-                        '& .MuiInputLabel-root.Mui-focused': { color: primaryColor },
-                      }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <Button
-                      variant="contained"
-                      size="large"
-                      fullWidth
-                      sx={{
-                        bgcolor: primaryColor,
-                        color: 'white',
-                        fontWeight: 'bold',
-                        py: 1.5,
-                        '&:hover': { bgcolor: primaryColor, opacity: 0.9 },
-                      }}
-                    >
-                      Enviar Mensagem
-                    </Button>
-                  </Grid>
-                </Grid>
-              </Card>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
-
-      <Box sx={{ bgcolor: '#1a1a1a', color: 'white', py: 4 }}>
-        <Container sx={{ textAlign: 'center' }}>
-          <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-            {titulo}
-          </Typography>
-          <Typography variant="body2" sx={{ opacity: 0.7 }}>
-            © {new Date().getFullYear()} {titulo}. Todos os direitos reservados.
-          </Typography>
-        </Container>
-      </Box>
-    </>
   );
 
   return (
-    <Box sx={{ 
-      fontFamily: getFontFamily(),
-      '& .MuiTypography-root': { fontFamily: 'inherit' }
-    }}>
-      {renderContent()}
+    <Box sx={{ pb: 4 }}>
+      <Box sx={{ maxWidth: 1180, mx: 'auto' }}>
+        <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), borderRadius: `${stylePreset.radius}px`, p: { xs: 2, md: 3 }, mb: 3 }}>
+          <Box sx={{ display: { xs: 'none', lg: 'flex' }, gap: 2.5, alignItems: 'flex-start' }}>
+            {showRail ? (
+              <Box sx={{ width: 92, display: 'flex', flexDirection: 'column', gap: 1.5, pt: 1 }}>
+                <Box sx={{ height: 64, borderRadius: '24px', border: `1px solid ${palette.navBorder}`, backgroundColor: palette.navBg, display: 'grid', placeItems: 'center', boxShadow: '0 20px 48px rgba(0,0,0,0.18)' }}>
+                  <Box sx={{ width: 42, height: 42, borderRadius: '14px', background: accent.gradient, boxShadow: `0 0 22px ${palette.accentShadow}` }} />
+                </Box>
+                {railItems.map((item, index) => (
+                  <Box
+                    key={item}
+                    sx={{
+                      height: 56,
+                      borderRadius: '20px',
+                      border: `1px solid ${palette.navBorder}`,
+                      background: index === 0 ? accent.gradient : palette.navBg,
+                      color: index === 0 ? '#fff' : palette.textMain,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                      backdropFilter: 'blur(22px)',
+                    }}
+                  >
+                    {item.slice(0, 3)}
+                  </Box>
+                ))}
+              </Box>
+            ) : null}
+
+            <Box sx={{ flex: 1 }}>
+              <Box
+                sx={{
+                  ...getGlassPanelSx(darkMode),
+                  ...surfaceSx,
+                  p: { xs: 3, md: 5 },
+                  overflow: 'hidden',
+                  position: 'relative',
+                  background: fullHero
+                    ? `linear-gradient(180deg, rgba(5,9,22,0.5), rgba(5,9,22,0.84)), url(${heroImage}) center/cover`
+                    : stylePreset.cardGradient,
+                }}
+              >
+                <Box sx={{ position: 'absolute', inset: 0, opacity: stylePreset.glowOpacity, background: `radial-gradient(circle at 18% 22%, ${accent.soft}88, transparent 24%), radial-gradient(circle at 82% 30%, ${accent.solid}55, transparent 22%)` }} />
+                {!fullHero ? <Box sx={{ position: 'absolute', insetY: 0, right: 0, width: centeredHero ? '0%' : '46%', display: { xs: 'none', lg: centeredHero ? 'none' : 'block' }, background: 'radial-gradient(circle at 30% 45%, rgba(92,140,255,0.28), transparent 40%), radial-gradient(circle at 70% 72%, rgba(216,100,255,0.2), transparent 34%)' }} /> : null}
+                <Grid container spacing={4} alignItems="center" justifyContent={centeredHero ? 'center' : 'space-between'}>
+                  <Grid size={{ xs: 12, lg: contentWidth }}>{heroTextBlock}</Grid>
+
+                  {!centeredHero && !fullHero ? (
+                    <Grid size={{ xs: 12, lg: 5 }}>
+                      <Box sx={{ position: 'relative', minHeight: gridLayout ? 380 : 480, display: { xs: 'none', lg: 'block' } }}>
+                        {[
+                          { top: gridLayout ? 18 : 56, left: gridLayout ? 0 : -18, width: gridLayout ? '47%' : '58%' },
+                          { top: 0, right: 0, width: gridLayout ? '47%' : '70%' },
+                          { top: gridLayout ? 196 : 232, left: gridLayout ? '26%' : '10%', width: gridLayout ? '47%' : '70%' },
+                        ].map((card, index) => (
+                          <Box
+                            key={index}
+                            sx={{
+                              ...cardSx,
+                              position: 'absolute',
+                              top: card.top,
+                              left: card.left,
+                              right: card.right,
+                              width: card.width,
+                              p: 2.25,
+                            }}
+                          >
+                            <Box sx={{ height: 10, width: '34%', borderRadius: 999, backgroundColor: accent.solid, mb: 2, opacity: 0.6 }} />
+                            <Box
+                              sx={{
+                                height: index === 1 ? 112 : 84,
+                                borderRadius: `${stylePreset.imageRadius}px`,
+                                border: `1px ${stylePreset.lineStyle} ${palette.cardBorder}`,
+                                background:
+                                  index === 1
+                                    ? `linear-gradient(180deg, rgba(18,29,76,0.18), rgba(8,14,37,0.14)), url(${heroImage}) center/cover`
+                                    : `linear-gradient(180deg, ${accent.soft}16, rgba(255,255,255,0.03))`,
+                              }}
+                            />
+                          </Box>
+                        ))}
+                      </Box>
+                    </Grid>
+                  ) : null}
+                </Grid>
+              </Box>
+
+              <Box sx={{ mt: stylePreset.sectionSpacing }}>
+                <Box sx={{ mb: 3.5, maxWidth: 760 }}>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Servicos</Typography>
+                  <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
+                    {config.tipoNegocio ? `O conteudo muda para ${config.tipoNegocio}.` : 'Solucoes que respondem ao seu contexto.'}
+                  </Typography>
+                </Box>
+
+                <Grid container spacing={3}>
+                  {businessPreset.services.map((service) => (
+                    <Grid key={service.title} size={{ xs: 12, lg: gridLayout ? 6 : 4 }}>
+                      <Card sx={{ ...cardSx, p: stylePreset.cardPadding }}>
+                        <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{service.category}</Typography>
+                        <Typography variant="h5" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight }}>
+                          {service.title}
+                        </Typography>
+                        <Typography variant="body1" sx={{ ...bodyTextSx, mt: 1.5 }}>
+                          {service.description}
+                        </Typography>
+                        <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 3 }}>
+                          {service.highlights.map((highlight) => (
+                            <Box key={highlight} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: `${accent.solid}12`, px: 1.8, py: 1, mb: 1.25 }}>
+                              <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
+                                {highlight}
+                              </Typography>
+                            </Box>
+                          ))}
+                        </Stack>
+                        <Box sx={{ mt: 3.5, height: 2, width: '100%', background: `linear-gradient(90deg, ${accent.solid}, transparent)` }} />
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
+
+              <Box sx={{ mt: stylePreset.sectionSpacing }}>
+                <Box sx={{ mb: 3.5, maxWidth: 760 }}>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Projetos</Typography>
+                  <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
+                    {layoutMode === 'grid' ? 'Os cards reorganizam em grade para reforcar a estrutura escolhida.' : 'Os cases se ajustam ao estilo e ao tema selecionados.'}
+                  </Typography>
+                </Box>
+
+                <Grid container spacing={3}>
+                  {projectCards.map((project, index) => {
+                    const image = productImages[index]?.preview ?? galleryImages[index]?.preview ?? heroImage;
+
+                    return (
+                      <Grid key={project.id} size={{ xs: 12, lg: gridLayout ? 6 : 4 }}>
+                        <Card sx={{ ...cardSx, p: 0, overflow: 'hidden' }}>
+                          <Button onClick={() => setSelectedProject({ ...project, image })} sx={{ display: 'block', p: 0, minWidth: 0, textAlign: 'left', color: 'inherit', textTransform: 'none', borderRadius: 0, backgroundColor: 'transparent', '&:hover': { backgroundColor: 'transparent' } }}>
+                            <Box sx={{ position: 'relative', height: layoutMode === 'hero-full' ? 260 : 224, overflow: 'hidden' }}>
+                              <CardMedia component="img" image={image} alt={project.title} sx={{ height: '100%', width: '100%', objectFit: 'cover', transition: 'transform 500ms ease', '.MuiButton-root:hover &': { transform: 'scale(1.03)' } }} />
+                              <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(3,8,20,0.05), rgba(3,8,20,0.75))' }} />
+                              <Box sx={{ position: 'absolute', top: 20, left: 20, borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', backgroundColor: 'rgba(0,0,0,0.2)', px: 1.6, py: 0.9, backdropFilter: 'blur(10px)' }}>
+                                <Typography variant="caption" sx={{ color: '#fff', letterSpacing: '0.12em' }}>
+                                  {project.type}
+                                </Typography>
+                              </Box>
+                            </Box>
+                            <Box sx={{ p: stylePreset.cardPadding + 0.5 }}>
+                              <Typography variant="h5" sx={{ color: palette.textMain, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight }}>
+                                {project.title}
+                              </Typography>
+                              <Typography variant="body1" sx={{ ...bodyTextSx, mt: 1.5 }}>
+                                {project.summary}
+                              </Typography>
+                              <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 2.5 }}>
+                                {project.technologies.map((technology) => (
+                                  <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, mb: 1.25, opacity: stylePreset.chipOpacity }}>
+                                    <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
+                                      {technology}
+                                    </Typography>
+                                  </Box>
+                                ))}
+                              </Stack>
+                              <Typography variant="body2" sx={{ color: accent.solid, mt: 2.5, fontWeight: 600 }}>
+                                Ver mais detalhes +
+                              </Typography>
+                            </Box>
+                          </Button>
+                        </Card>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+              </Box>
+
+              <Box sx={{ mt: stylePreset.sectionSpacing }}>
+                <Box sx={{ mb: 3.5, maxWidth: 760 }}>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Recomendacoes</Typography>
+                  <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
+                    A prova social tambem responde ao segmento escolhido.
+                  </Typography>
+                </Box>
+
+                <Grid container spacing={3}>
+                  {businessPreset.recommendations.map((recommendation) => (
+                    <Grid key={recommendation.name} size={{ xs: 12, lg: layoutMode === 'hero-full' ? 6 : 4 }}>
+                      <Card sx={{ ...cardSx, p: stylePreset.cardPadding }}>
+                        <Typography sx={{ color: accent.solid, fontSize: '2.5rem', lineHeight: 1 }}>
+                          &quot;
+                        </Typography>
+                        <Typography variant="body1" sx={{ color: palette.textSoft, mt: 2, lineHeight: 1.8, fontFamily: stylePreset.bodyFontFamily }}>
+                          {recommendation.quote}
+                        </Typography>
+                        <Box sx={{ mt: 3, pt: 2.5, borderTop: `1px ${stylePreset.lineStyle} ${palette.cardBorder}` }}>
+                          <Typography variant="subtitle1" sx={{ color: palette.textMain, fontFamily: stylePreset.fontFamily }}>
+                            {recommendation.name}
+                          </Typography>
+                          <Typography variant="body2" sx={{ color: palette.textMuted, mt: 0.5 }}>
+                            {recommendation.role} - {recommendation.company}
+                          </Typography>
+                        </Box>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
+
+              <Box sx={{ mt: stylePreset.sectionSpacing }}>
+                <Box sx={{ mb: 3.5, maxWidth: 760 }}>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Contato</Typography>
+                  <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
+                    O formulario tambem muda o foco conforme o contexto da pagina.
+                  </Typography>
+                </Box>
+
+                <Grid container spacing={3}>
+                  <Grid size={{ xs: 12, lg: layoutMode === 'sidebar' ? 4 : 5 }}>
+                    <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5, height: '100%' }}>
+                      <Typography variant="body1" sx={{ ...bodyTextSx, maxWidth: 480 }}>
+                        {description}
+                      </Typography>
+                      <Stack spacing={2.5} sx={{ mt: 4 }}>
+                        {businessPreset.contactFocus.map((item, index) => (
+                          <Box key={item}>
+                            <Typography variant="subtitle2" sx={{ color: palette.textMain, mb: 0.75, fontFamily: stylePreset.fontFamily }}>
+                              {index === 0 ? 'Foco principal' : index === 1 ? 'Prioridade' : 'Canal de valor'}
+                            </Typography>
+                            <Typography variant="body2" sx={bodyTextSx}>
+                              {item}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
+                    </Box>
+                  </Grid>
+
+                  <Grid size={{ xs: 12, lg: layoutMode === 'sidebar' ? 8 : 7 }}>
+                    <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5 }}>
+                      <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                          <TextField fullWidth label="Nome" placeholder="Seu nome" sx={getInputSx(darkMode, config.corPrimaria)} />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                          <TextField fullWidth label="Email" placeholder="voce@email.com" sx={getInputSx(darkMode, config.corPrimaria)} />
+                        </Grid>
+                        <Grid size={{ xs: 12 }}>
+                          <TextField fullWidth label="Assunto" placeholder={title} sx={getInputSx(darkMode, config.corPrimaria)} />
+                        </Grid>
+                        <Grid size={{ xs: 12 }}>
+                          <TextField fullWidth multiline rows={5} label="Mensagem" placeholder={description} sx={getInputSx(darkMode, config.corPrimaria)} />
+                        </Grid>
+                        <Grid size={{ xs: 12 }}>
+                          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>
+                            <Typography variant="body2" sx={{ color: palette.textMuted }}>
+                              {config.tipoNegocio ? `Formulario adaptado para ${config.tipoNegocio}.` : 'Preencha os campos para enviar sua mensagem.'}
+                            </Typography>
+                            <Button variant="contained" sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}>
+                              {cta}
+                            </Button>
+                          </Box>
+                        </Grid>
+                      </Grid>
+                    </Box>
+                  </Grid>
+                </Grid>
+              </Box>
+
+              <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, mt: stylePreset.sectionSpacing, p: stylePreset.cardPadding + 0.5, display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: layoutMode === 'grid' ? '1fr' : '1.1fr 0.9fr' }, alignItems: 'end' }}>
+                <Box sx={{ maxWidth: 544 }}>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Contato direto</Typography>
+                  <Typography variant="h3" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily }}>
+                    {businessPreset.footerLabel}
+                  </Typography>
+                  <Typography variant="body1" sx={{ ...bodyTextSx, mt: 2 }}>
+                    {config.titulo ? `A pagina ja incorpora o seu titulo: ${config.titulo}.` : 'O fechamento segue a mesma atmosfera do resto da pagina e reforca a acao principal.'}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: 'grid', gap: 2, justifyItems: { lg: 'end' } }}>
+                  {[cta, config.subtitulo || 'GitHub', config.descricao ? 'LinkedIn' : 'Email'].map((item) => (
+                    <Box key={item} sx={{ borderRadius: `${Math.max(16, stylePreset.radius - 8)}px`, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 2.2, py: 1.6, color: palette.textMain, minWidth: { xs: '100%', lg: 'auto' } }}>
+                      <Typography variant="body2">{item}</Typography>
+                    </Box>
+                  ))}
+                  <Typography variant="caption" sx={{ color: palette.textMuted, letterSpacing: '0.14em', mt: 0.5 }}>
+                    Tema {config.corPrimaria} aplicado em botoes, focos e acentos
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+
+          <Box sx={{ display: { xs: 'block', lg: 'none' } }}>
+            <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5 }}>
+              {logoImage ? <Box component="img" src={logoImage} alt="Logo" sx={{ width: 54, height: 54, borderRadius: `${stylePreset.imageRadius}px`, mb: 2 }} /> : null}
+              {heroTextBlock}
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+
+      <Dialog open={Boolean(selectedProject)} onClose={() => setSelectedProject(null)} maxWidth="md" fullWidth PaperProps={{ sx: getDialogPaperSx(darkMode, config.corPrimaria) }}>
+        {selectedProject ? (
+          <Grid container>
+            <Grid size={{ xs: 12, lg: 6 }}>
+              <Box sx={{ position: 'relative', minHeight: 320 }}>
+                <CardMedia component="img" image={selectedProject.image} alt={selectedProject.title} sx={{ height: '100%', minHeight: 320, objectFit: 'cover' }} />
+                <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,9,22,0.04), rgba(5,9,22,0.86))' }} />
+                <Box sx={{ position: 'absolute', left: 20, bottom: 20, borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', backgroundColor: 'rgba(0,0,0,0.2)', px: 1.6, py: 0.9, backdropFilter: 'blur(10px)' }}>
+                  <Typography variant="caption" sx={{ color: '#fff', letterSpacing: '0.12em' }}>
+                    {selectedProject.type}
+                  </Typography>
+                </Box>
+              </Box>
+            </Grid>
+
+            <Grid size={{ xs: 12, lg: 6 }}>
+              <Box sx={{ p: { xs: 3, md: 4 }, position: 'relative' }}>
+                <IconButton onClick={() => setSelectedProject(null)} sx={{ position: 'absolute', top: 12, right: 12, color: palette.textMain, border: `1px solid ${palette.chipBorder}`, backgroundColor: palette.chipBg }}>
+                  <CloseIcon />
+                </IconButton>
+
+                <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Projeto em destaque</Typography>
+                <Typography variant="h4" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily }}>
+                  {selectedProject.title}
+                </Typography>
+                <Typography variant="body1" sx={{ ...bodyTextSx, mt: 2 }}>
+                  {selectedProject.details}
+                </Typography>
+
+                <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 3 }}>
+                  {selectedProject.technologies.map((technology) => (
+                    <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, mb: 1.25 }}>
+                      <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
+                        {technology}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+
+                <Stack spacing={1.75} sx={{ mt: 4 }}>
+                  {[businessPreset.metrics[0], businessPreset.metrics[1], stylePreset.supportTags[0]].map((item) => (
+                    <Box key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+                      <CheckCircleOutlineIcon sx={{ color: accent.solid, mt: 0.15 }} />
+                      <Typography variant="body2" sx={{ color: palette.textSoft }}>
+                        {item}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+
+                <Button variant="contained" sx={{ ...getPrimaryButtonSx(darkMode, config.corPrimaria), mt: 4 }}>
+                  Quero um projeto nesse nivel
+                </Button>
+              </Box>
+            </Grid>
+          </Grid>
+        ) : null}
+      </Dialog>
     </Box>
   );
 };
