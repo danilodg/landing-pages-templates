@@ -7,18 +7,20 @@ import type { CorPrimaria } from '../types';
 import { getGlassCardSx, getMutedTextSx, getPrimaryAccent, getSectionLabelSx, getSectionTitleSx, getThemePalette } from '../visualIdentity';
 
 const StepEstiloVisual: React.FC = () => {
-  const { config, darkMode, setCorPrimaria, setEstiloVisual } = useLandingBuilder();
+  const { config, darkMode, language, setCorPrimaria, setEstiloVisual } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
 
   return (
     <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
       <Box sx={{ textAlign: 'center', mb: 4.5 }}>
-        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 2</Typography>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>{language === 'pt' ? 'Etapa 2' : 'Step 2'}</Typography>
         <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
-          Defina a direcao visual.
+          {language === 'pt' ? 'Defina a direcao visual.' : 'Define the visual direction.'}
         </Typography>
         <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 680, mx: 'auto' }}>
-          Combine o tom da comunicacao com uma cor de destaque para gerar um preview mais coerente com a marca.
+          {language === 'pt'
+            ? 'Combine o tom da comunicacao com uma cor de destaque para gerar um preview mais coerente com a marca.'
+            : 'Combine the communication tone with an accent color to generate a preview that feels closer to the brand.'}
         </Typography>
       </Box>
 
@@ -40,10 +42,10 @@ const StepEstiloVisual: React.FC = () => {
                   <CardContent sx={{ p: 3.5 }}>
                     <Typography variant="h4">{estilo.icon}</Typography>
                     <Typography variant="h6" sx={{ color: palette.textMain, mt: 1.75 }}>
-                      {estilo.label}
+                      {estilo.label[language]}
                     </Typography>
                     <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1 }}>
-                      {estilo.descricao}
+                      {estilo.descricao[language]}
                     </Typography>
                   </CardContent>
                 </CardActionArea>
@@ -55,10 +57,10 @@ const StepEstiloVisual: React.FC = () => {
 
       <Box sx={{ mt: 5 }}>
         <Typography variant="h5" sx={{ color: palette.textMain, textAlign: 'center', mb: 1.5 }}>
-          Cor de destaque
+          {language === 'pt' ? 'Cor de destaque' : 'Accent color'}
         </Typography>
         <Typography variant="body2" sx={{ ...getMutedTextSx(palette), textAlign: 'center', mb: 3 }}>
-          O acento ajusta CTA, chips e pontos de enfase do preview.
+          {language === 'pt' ? 'O acento ajusta CTA, chips e pontos de enfase do preview.' : 'The accent color adjusts CTAs, chips and emphasis points across the preview.'}
         </Typography>
         <Stack direction="row" spacing={2} sx={{ justifyContent: 'center', flexWrap: 'wrap' }}>
           {(Object.keys(CORES_PRIMARIAS) as CorPrimaria[]).map((key) => {
@@ -81,7 +83,7 @@ const StepEstiloVisual: React.FC = () => {
                   '&:hover': { transform: 'scale(1.06)' },
                 }}
                 title={key}
-                aria-label={`Selecionar ${key}`}
+                aria-label={language === 'pt' ? `Selecionar ${key}` : `Select ${key}`}
               />
             );
           })}

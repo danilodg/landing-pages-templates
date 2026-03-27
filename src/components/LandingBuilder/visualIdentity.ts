@@ -48,22 +48,22 @@ const brandPalettes: Record<'dark' | 'light', BrandPalette> = {
     textMain: '#f8fbff',
     textSoft: '#c5d0ef',
     textMuted: '#94a3c7',
-    panelBorder: 'rgba(255,255,255,0.1)',
+    panelBorder: 'rgba(255,255,255,0.08)',
     panelBg: 'linear-gradient(180deg,rgba(18,29,76,0.76),rgba(8,14,37,0.62))',
     panelShadow:
       'inset 0 1px 0 rgba(255,255,255,0.08),0 28px 80px rgba(2,6,20,0.45),0 0 0 1px rgba(59,87,180,0.12)',
-    cardBorder: 'rgba(127,160,255,0.24)',
+    cardBorder: 'rgba(127,160,255,0.18)',
     cardBg: 'linear-gradient(180deg,rgba(29,45,108,0.34),rgba(8,14,37,0.18))',
     cardShadow:
-      'inset 0 1px 0 rgba(255,255,255,0.12),0 18px 60px rgba(7,12,32,0.38),0 0 24px rgba(88,150,255,0.18)',
+      'inset 0 1px 0 rgba(255,255,255,0.12),0 18px 60px rgba(7,12,32,0.38)',
     inputBg: 'rgba(9,16,43,0.52)',
     inputBorder: 'rgba(255,255,255,0.1)',
-    navBg: 'rgba(9,16,46,0.42)',
-    navBorder: 'rgba(255,255,255,0.1)',
-    chipBg: 'rgba(13,22,58,0.58)',
+    navBg: 'transparent',
+    navBorder: 'rgba(255,255,255,0.08)',
+    chipBg: 'transparent',
     chipBorder: 'rgba(122,151,255,0.16)',
-    buttonSecondaryBg: 'rgba(8,17,43,0.45)',
-    buttonSecondaryBorder: 'rgba(126,162,255,0.22)',
+    buttonSecondaryBg: 'transparent',
+    buttonSecondaryBorder: 'rgba(126,162,255,0.18)',
     buttonSecondaryText: '#eef4ff',
     accentSoft: '#9be8ff',
     accentLine: '#7ee7ff',
@@ -82,22 +82,22 @@ const brandPalettes: Record<'dark' | 'light', BrandPalette> = {
     textMain: '#13203f',
     textSoft: '#42557d',
     textMuted: '#607297',
-    panelBorder: 'rgba(130,155,222,0.22)',
+    panelBorder: 'rgba(130,155,222,0.16)',
     panelBg: 'linear-gradient(180deg,rgba(255,255,255,0.82),rgba(232,240,255,0.74))',
     panelShadow:
       'inset 0 1px 0 rgba(255,255,255,0.8),0 24px 70px rgba(84,113,173,0.14),0 0 0 1px rgba(132,161,226,0.1)',
-    cardBorder: 'rgba(126,156,226,0.26)',
+    cardBorder: 'rgba(126,156,226,0.18)',
     cardBg: 'linear-gradient(180deg,rgba(255,255,255,0.62),rgba(232,240,255,0.42))',
     cardShadow:
       'inset 0 1px 0 rgba(255,255,255,0.95),0 16px 40px rgba(90,118,170,0.14),0 0 24px rgba(133,188,255,0.14)',
     inputBg: 'rgba(255,255,255,0.84)',
     inputBorder: 'rgba(126,156,226,0.2)',
-    navBg: 'rgba(255,255,255,0.9)',
-    navBorder: 'rgba(141,166,232,0.22)',
-    chipBg: 'rgba(255,255,255,0.68)',
+    navBg: 'transparent',
+    navBorder: 'rgba(141,166,232,0.16)',
+    chipBg: 'transparent',
     chipBorder: 'rgba(122,151,255,0.18)',
-    buttonSecondaryBg: 'rgba(255,255,255,0.72)',
-    buttonSecondaryBorder: 'rgba(121,148,222,0.25)',
+    buttonSecondaryBg: 'transparent',
+    buttonSecondaryBorder: 'rgba(121,148,222,0.18)',
     buttonSecondaryText: '#17305f',
     accentSoft: '#1b78d4',
     accentLine: '#49a6ff',
@@ -137,12 +137,12 @@ export const getThemePalette = (darkMode: boolean, cor?: CorPrimaria): BrandPale
     ...base,
     glowLeft: alpha(accent.start, darkMode ? 0.3 : 0.18),
     glowRight: alpha(accent.end, darkMode ? 0.24 : 0.14),
-    panelBorder: alpha(accent.solid, darkMode ? 0.22 : 0.18),
-    cardBorder: alpha(accent.solid, darkMode ? 0.26 : 0.22),
-    inputBorder: alpha(accent.solid, darkMode ? 0.2 : 0.18),
-    navBorder: alpha(accent.solid, darkMode ? 0.18 : 0.16),
-    chipBorder: alpha(accent.solid, darkMode ? 0.2 : 0.18),
-    buttonSecondaryBorder: alpha(accent.solid, darkMode ? 0.24 : 0.22),
+      panelBorder: alpha(accent.solid, darkMode ? 0.16 : 0.14),
+      cardBorder: alpha(accent.solid, darkMode ? 0.18 : 0.16),
+      inputBorder: alpha(accent.solid, darkMode ? 0.2 : 0.18),
+      navBorder: alpha(accent.solid, darkMode ? 0.14 : 0.12),
+      chipBorder: alpha(accent.solid, darkMode ? 0.2 : 0.18),
+      buttonSecondaryBorder: alpha(accent.solid, darkMode ? 0.16 : 0.14),
     accentSoft: accent.soft,
     accentLine: accent.solid,
     accentStart: accent.start,
@@ -293,7 +293,7 @@ export const createLandingBuilderTheme = (darkMode: boolean, cor?: CorPrimaria, 
       MuiCard: {
         styleOverrides: {
           root: {
-            background: palette.cardBg,
+            background: 'transparent',
             backgroundColor: 'transparent',
             border: `1px solid ${palette.cardBorder}`,
             boxShadow: palette.cardShadow,
@@ -352,18 +352,39 @@ export const getBackdropGridSx = (darkMode: boolean, cor?: CorPrimaria) => {
   };
 };
 
-export const getGlowSx = (darkMode: boolean, side: 'left' | 'right', cor?: CorPrimaria) => {
+export const getGlowSx = (darkMode: boolean, side: 'left' | 'right' | 'bottom-left' | 'bottom-right', cor?: CorPrimaria) => {
   const palette = getThemePalette(darkMode, cor);
-  const glow = side === 'left' ? palette.glowLeft : palette.glowRight;
-  const position = side === 'left' ? '20% 22%' : '82% 28%';
+  const accent = cor ? getPrimaryAccent(cor) : null;
+  const primaryGlow = accent
+    ? alpha(accent.solid, darkMode ? 0.24 : 0.16)
+    : alpha(palette.accentMid, darkMode ? 0.2 : 0.14);
+  const accentGlow = accent
+    ? alpha(accent.start, darkMode ? 0.2 : 0.14)
+    : alpha(palette.accentStart, darkMode ? 0.18 : 0.12);
+  const glow = side === 'left'
+    ? palette.glowLeft
+    : side === 'right'
+      ? palette.glowRight
+      : side === 'bottom-left'
+        ? primaryGlow
+        : accentGlow;
+  const position = side === 'left'
+    ? '22% 28%'
+    : side === 'right'
+      ? '78% 28%'
+      : side === 'bottom-left'
+        ? '32% 84%'
+        : '68% 84%';
+  const stop = side === 'left' ? '28%' : side === 'right' ? '24%' : '30%';
 
   return {
     position: 'fixed',
     inset: 0,
     pointerEvents: 'none',
     zIndex: 0,
-    background: `radial-gradient(circle at ${position}, ${glow}, transparent 28%)`,
-    filter: 'blur(56px)',
+    background: `radial-gradient(circle at ${position}, ${glow}, transparent ${stop})`,
+    filter: side === 'bottom-left' || side === 'bottom-right' ? 'blur(72px)' : 'blur(58px)',
+    opacity: side === 'bottom-left' || side === 'bottom-right' ? 0.7 : 0.9,
   };
 };
 
@@ -373,7 +394,8 @@ export const getGlassPanelSx = (darkMode: boolean, selected = false, cor?: CorPr
   return {
     borderRadius: '28px',
     border: `1px solid ${selected ? palette.accentLine : palette.panelBorder}`,
-    background: palette.panelBg,
+    background: 'transparent',
+    backgroundColor: 'transparent',
     boxShadow: palette.panelShadow,
     backdropFilter: 'blur(22px)',
   };
@@ -386,15 +408,13 @@ export const getGlassCardSx = (darkMode: boolean, selected = false, cor?: CorPri
     height: '100%',
     borderRadius: '28px',
     border: `1px solid ${selected ? palette.accentLine : palette.cardBorder}`,
-    background: selected ? 'transparent' : palette.cardBg,
+    background: 'transparent',
     backgroundColor: 'transparent',
     boxShadow: palette.cardShadow,
     backdropFilter: 'blur(22px)',
-    transition: 'transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease',
+    transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
     '&:hover': {
-      transform: 'translateY(-6px)',
-      borderColor: alpha(palette.accentLine, 0.72),
-      boxShadow: palette.cardShadow,
+      transform: 'translateY(-4px)',
     },
   };
 };
@@ -431,10 +451,13 @@ export const getPrimaryButtonSx = (darkMode: boolean, cor?: CorPrimaria) => {
   return {
     color: '#fff',
     background,
-    boxShadow: `0 18px 36px ${shadow}`,
+    backgroundImage: background,
+    boxShadow: `0 14px 28px ${shadow}`,
     '&:hover': {
+      background,
+      backgroundImage: background,
       transform: 'translateY(-2px)',
-      boxShadow: `0 22px 42px ${shadow}`,
+      boxShadow: `0 18px 34px ${shadow}`,
     },
   };
 };
@@ -445,10 +468,12 @@ export const getSecondaryButtonSx = (darkMode: boolean, cor?: CorPrimaria) => {
   return {
     color: palette.buttonSecondaryText,
     borderColor: palette.buttonSecondaryBorder,
-    background: palette.buttonSecondaryBg,
+    background: 'transparent',
+    backgroundImage: 'none',
     '&:hover': {
       borderColor: palette.accentLine,
-      background: palette.buttonSecondaryBg,
+      background: 'transparent',
+      backgroundImage: 'none',
       transform: 'translateY(-2px)',
     },
   };
@@ -535,10 +560,15 @@ export const getMonoTextSx = (palette: BrandPalette) => ({
   fontSize: '0.78rem',
 });
 
-export const getDialogPaperSx = (darkMode: boolean, cor?: CorPrimaria) => ({
-  ...getGlassPanelSx(darkMode, false, cor),
-  overflow: 'hidden',
-});
+export const getDialogPaperSx = (darkMode: boolean, cor?: CorPrimaria) => {
+  const palette = getThemePalette(darkMode, cor);
+
+  return {
+    ...getGlassPanelSx(darkMode, false, cor),
+    background: palette.panelBg,
+    overflow: 'hidden',
+  };
+};
 
 export const getAccentLine = (theme: Theme, cor?: CorPrimaria) =>
   cor ? getPrimaryAccent(cor).solid : theme.palette.primary.main;

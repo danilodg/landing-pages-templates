@@ -6,7 +6,7 @@ import { LAYOUTS } from '../types';
 import { getGlassCardSx, getMutedTextSx, getSectionLabelSx, getSectionTitleSx, getThemePalette } from '../visualIdentity';
 
 const StepLayout: React.FC = () => {
-  const { config, darkMode, setLayout } = useLandingBuilder();
+  const { config, darkMode, language, setLayout } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
 
   const previewBlock = (layoutKey: string) => {
@@ -58,12 +58,14 @@ const StepLayout: React.FC = () => {
   return (
     <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
       <Box sx={{ textAlign: 'center', mb: 4.5 }}>
-        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 3</Typography>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>{language === 'pt' ? 'Etapa 3' : 'Step 3'}</Typography>
         <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
-          Escolha a estrutura principal.
+          {language === 'pt' ? 'Escolha a estrutura principal.' : 'Choose the main structure.'}
         </Typography>
         <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 640, mx: 'auto' }}>
-          Cada layout altera a hierarquia visual da pagina. Selecione a composicao que mais combina com sua oferta.
+          {language === 'pt'
+            ? 'Cada layout altera a hierarquia visual da pagina. Selecione a composicao que mais combina com sua oferta.'
+            : 'Each layout changes the page hierarchy. Select the composition that best fits your offer.'}
         </Typography>
       </Box>
 
@@ -85,10 +87,10 @@ const StepLayout: React.FC = () => {
                   <CardContent sx={{ p: 3.5 }}>
                     <Box sx={{ height: 124, mb: 2.5 }}>{previewBlock(layout.key)}</Box>
                     <Typography variant="h6" sx={{ color: palette.textMain }}>
-                      {layout.label}
+                      {layout.label[language]}
                     </Typography>
                     <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1 }}>
-                      {layout.descricao}
+                      {layout.descricao[language]}
                     </Typography>
                   </CardContent>
                 </CardActionArea>

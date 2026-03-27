@@ -25,16 +25,16 @@ import {
 } from '../visualIdentity';
 
 const tiposImagem = [
-  { key: 'hero', label: 'Imagem hero', descricao: 'Banner principal da abertura' },
-  { key: 'logo', label: 'Logo', descricao: 'Marca ou assinatura visual' },
-  { key: 'galeria', label: 'Galeria', descricao: 'Fotos de ambiente, equipe ou portfolio' },
-  { key: 'produto', label: 'Produtos', descricao: 'Imagens para cards e vitrines' },
-  { key: 'depoimento', label: 'Depoimentos', descricao: 'Pessoas ou marcas atendidas' },
-  { key: 'banner', label: 'Banner secundario', descricao: 'Pecas extras para reforco visual' },
+  { key: 'hero', label: { pt: 'Imagem hero', en: 'Hero image' }, descricao: { pt: 'Banner principal da abertura', en: 'Main opening banner' } },
+  { key: 'logo', label: { pt: 'Logo', en: 'Logo' }, descricao: { pt: 'Marca ou assinatura visual', en: 'Brand mark or visual signature' } },
+  { key: 'galeria', label: { pt: 'Galeria', en: 'Gallery' }, descricao: { pt: 'Fotos de ambiente, equipe ou portfolio', en: 'Photos of space, team or portfolio' } },
+  { key: 'produto', label: { pt: 'Produtos', en: 'Products' }, descricao: { pt: 'Imagens para cards e vitrines', en: 'Images for cards and showcases' } },
+  { key: 'depoimento', label: { pt: 'Depoimentos', en: 'Testimonials' }, descricao: { pt: 'Pessoas ou marcas atendidas', en: 'People or brands served' } },
+  { key: 'banner', label: { pt: 'Banner secundario', en: 'Secondary banner' }, descricao: { pt: 'Pecas extras para reforco visual', en: 'Extra assets for visual support' } },
 ];
 
 const StepImagens: React.FC = () => {
-  const { addImagem, config, darkMode, removeImagem, setCtaTexto, setDescricao, setSubtitulo, setTitulo } = useLandingBuilder();
+  const { addImagem, config, darkMode, language, removeImagem, setCtaTexto, setDescricao, setSubtitulo, setTitulo } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
 
   const handleUpload = useCallback(
@@ -65,28 +65,30 @@ const StepImagens: React.FC = () => {
   return (
     <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
       <Box sx={{ textAlign: 'center', mb: 4.5 }}>
-        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 4</Typography>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>{language === 'pt' ? 'Etapa 4' : 'Step 4'}</Typography>
         <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
-          Personalize textos e imagens.
+          {language === 'pt' ? 'Personalize textos e imagens.' : 'Customize text and images.'}
         </Typography>
         <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 680, mx: 'auto' }}>
-          Preencha a narrativa principal e envie os ativos visuais que vao dar personalidade ao preview final.
+          {language === 'pt'
+            ? 'Preencha a narrativa principal e envie os ativos visuais que vao dar personalidade ao preview final.'
+            : 'Fill in the main narrative and upload the visual assets that will give personality to the final preview.'}
         </Typography>
       </Box>
 
       <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), p: { xs: 2.5, md: 3.5 }, mb: 3.5 }}>
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField fullWidth label="Titulo principal" value={config.titulo} onChange={(event) => setTitulo(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+            <TextField fullWidth label={language === 'pt' ? 'Titulo principal' : 'Main title'} value={config.titulo} onChange={(event) => setTitulo(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField fullWidth label="Subtitulo" value={config.subtitulo} onChange={(event) => setSubtitulo(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+            <TextField fullWidth label={language === 'pt' ? 'Subtitulo' : 'Subtitle'} value={config.subtitulo} onChange={(event) => setSubtitulo(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
           </Grid>
           <Grid size={{ xs: 12 }}>
-            <TextField fullWidth multiline rows={4} label="Descricao" value={config.descricao} onChange={(event) => setDescricao(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+            <TextField fullWidth multiline rows={4} label={language === 'pt' ? 'Descricao' : 'Description'} value={config.descricao} onChange={(event) => setDescricao(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField fullWidth label="Texto do CTA" value={config.ctaTexto} onChange={(event) => setCtaTexto(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
+            <TextField fullWidth label={language === 'pt' ? 'Texto do CTA' : 'CTA text'} value={config.ctaTexto} onChange={(event) => setCtaTexto(event.target.value)} sx={getInputSx(darkMode, config.corPrimaria)} />
           </Grid>
         </Grid>
       </Box>
@@ -100,10 +102,10 @@ const StepImagens: React.FC = () => {
               <Card sx={getGlassCardSx(darkMode, false, config.corPrimaria)}>
                 <CardContent sx={{ p: 3.5 }}>
                   <Typography variant="h6" sx={{ color: palette.textMain }}>
-                    {tipo.label}
+                    {tipo.label[language]}
                   </Typography>
                   <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 0.75, mb: 2 }}>
-                    {tipo.descricao}
+                    {tipo.descricao[language]}
                   </Typography>
 
                   <Box
@@ -128,7 +130,7 @@ const StepImagens: React.FC = () => {
                     <input hidden multiple accept="image/*" type="file" onChange={(event) => handleUpload(event, tipo.key as ImagemUpload['tipo'])} />
                     <CloudUploadIcon sx={{ color: palette.accentSoft, fontSize: 42 }} />
                     <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1 }}>
-                      Clique para enviar arquivos
+                      {language === 'pt' ? 'Clique para enviar arquivos' : 'Click to upload files'}
                     </Typography>
                   </Box>
 

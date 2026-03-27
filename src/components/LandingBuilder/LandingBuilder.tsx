@@ -38,14 +38,40 @@ import {
   getShellBackgroundSx,
   getThemePalette,
 } from './visualIdentity';
+import type { Language } from './types';
 
 const steps = [
-  { label: 'Tipo de Negocio', component: <StepTipoNegocio /> },
-  { label: 'Estilo visual', component: <StepEstiloVisual /> },
-  { label: 'Layout', component: <StepLayout /> },
-  { label: 'Imagens e conteudo', component: <StepImagens /> },
-  { label: 'Preview', component: <LandingPreview /> },
-];
+  { key: 'business', component: <StepTipoNegocio /> },
+  { key: 'style', component: <StepEstiloVisual /> },
+  { key: 'layout', component: <StepLayout /> },
+  { key: 'assets', component: <StepImagens /> },
+  { key: 'preview', component: <LandingPreview /> },
+] as const;
+
+const uiCopy = {
+  pt: {
+    brandLabel: 'Landing Builder',
+    brandTitle: 'Templates com atmosfera premium',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    languageLabel: 'Idioma',
+    stepLabels: { business: 'Tipo de Negocio', style: 'Estilo visual', layout: 'Layout', assets: 'Imagens e conteudo', preview: 'Preview' },
+    back: 'Voltar',
+    next: 'Proximo',
+    preview: 'Ver preview',
+  },
+  en: {
+    brandLabel: 'Landing Builder',
+    brandTitle: 'Templates with premium atmosphere',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    languageLabel: 'Language',
+    stepLabels: { business: 'Business Type', style: 'Visual Style', layout: 'Layout', assets: 'Images and Content', preview: 'Preview' },
+    back: 'Back',
+    next: 'Next',
+    preview: 'See preview',
+  },
+} as const;
 
 type DocumentWithTransition = Document & {
   startViewTransition?: (callback: () => void) => void;
@@ -89,8 +115,9 @@ interface BuilderHeaderProps {
 }
 
 const BuilderHeader: React.FC<BuilderHeaderProps> = ({ onBackToDemo, onToggleDarkMode }) => {
-  const { config, darkMode } = useLandingBuilder();
+  const { config, darkMode, language } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
+  const copy = uiCopy[language];
 
   return (
     <AppBar
@@ -111,16 +138,17 @@ const BuilderHeader: React.FC<BuilderHeaderProps> = ({ onBackToDemo, onToggleDar
       <Toolbar sx={{ minHeight: 72, px: { xs: 2, md: 3 }, justifyContent: 'space-between', gap: 2 }}>
         <Box onClick={onBackToDemo} sx={{ cursor: 'pointer' }}>
           <Typography variant="caption" sx={{ color: palette.accentSoft, letterSpacing: '0.16em' }}>
-            Landing Builder
+            {copy.brandLabel}
           </Typography>
           <Typography variant="h6" sx={{ color: palette.textMain }}>
-            Templates com atmosfera premium
+            {copy.brandTitle}
           </Typography>
         </Box>
 
         <IconButton
           onClick={onToggleDarkMode}
           sx={{
+            display: { xs: 'inline-flex', lg: 'none' },
             color: palette.textMain,
             border: `1px solid ${palette.navBorder}`,
             backgroundColor: alpha(palette.textMain, darkMode ? 0.06 : 0.4),
@@ -136,11 +164,116 @@ const BuilderHeader: React.FC<BuilderHeaderProps> = ({ onBackToDemo, onToggleDar
   );
 };
 
+const FloatingThemeButton: React.FC<{ darkMode: boolean; onToggleDarkMode: () => void; themeLabel: string; accentGradient: string; accentShadow: string; borderColor: string }> = ({ darkMode, onToggleDarkMode, themeLabel, accentGradient, accentShadow, borderColor }) => (
+  <Box sx={{ pointerEvents: 'none', position: 'fixed', left: 24, bottom: 32, zIndex: 30, display: { xs: 'none', lg: 'block' } }}>
+    <Box
+      component="button"
+      onClick={onToggleDarkMode}
+      sx={{
+        pointerEvents: 'auto',
+        width: 56,
+        height: 56,
+        px: 0,
+        display: 'flex',
+        alignItems: 'center',
+        overflow: 'hidden',
+        borderRadius: '20px',
+        border: '1px solid',
+        borderColor,
+        background: accentGradient,
+        color: '#fff',
+        boxShadow: `0 0 28px ${accentShadow}`,
+        backdropFilter: 'blur(22px)',
+        transition: 'width 300ms ease, transform 300ms ease',
+        '&:hover': {
+          width: 160,
+          transform: 'translateY(-2px)',
+        },
+      }}
+      aria-label="Alternar tema"
+    >
+      <Box sx={{ width: 56, height: 56, flexShrink: 0, display: 'grid', placeItems: 'center' }}>
+        <Box sx={{ color: '#fff', display: 'grid', placeItems: 'center' }}>
+          {darkMode ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+        </Box>
+      </Box>
+      <Typography sx={{ pr: 2.5, minWidth: 'max-content', color: '#fff', fontSize: '0.9rem', fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0, transition: 'opacity 200ms ease', '.MuiBox-root:hover > &': { opacity: 1 } }}>
+        {themeLabel}
+      </Typography>
+    </Box>
+  </Box>
+);
+
+const FloatingLanguageSelector: React.FC<{ language: Language; label: string; onSelectLanguage: (language: Language) => void; accentGradient: string; accentShadow: string }> = ({ language, label, onSelectLanguage, accentGradient, accentShadow }) => (
+  <Box sx={{ position: 'fixed', right: 24, bottom: 32, zIndex: 30, display: { xs: 'none', lg: 'block' } }}>
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, borderRadius: '20px', border: '1px solid', borderColor: 'var(--floating-border)', background: 'var(--floating-bg)', color: 'var(--floating-text)', boxShadow: '0 18px 46px rgba(0,0,0,0.16)', backdropFilter: 'blur(22px)', height: 56, px: 1.5 }}>
+      <Typography sx={{ pl: 0.5, color: 'var(--floating-muted)', fontSize: '0.68rem', fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase' }}>
+        {label}
+      </Typography>
+      <Box sx={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', alignItems: 'center', borderRadius: '16px', border: '1px solid', borderColor: 'var(--floating-chip-border)', background: 'var(--floating-chip-bg)', p: 1 }}>
+        <Box
+          aria-hidden="true"
+          sx={{
+            position: 'absolute',
+            top: 4,
+            bottom: 4,
+            left: 4,
+            width: 'calc(50% - 4px)',
+            borderRadius: '12px',
+            background: accentGradient,
+            boxShadow: `0 0 18px ${accentShadow}`,
+            transform: `translateX(${language === 'pt' ? '0%' : '100%'})`,
+            transition: 'transform 300ms ease',
+          }}
+        />
+        {(['pt', 'en'] as const).map((option) => {
+          const active = language === option;
+
+          return (
+            <Box
+              key={option}
+              component="button"
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelectLanguage(option)}
+              sx={{
+                border: 'none',
+                outline: 'none',
+                position: 'relative',
+                zIndex: 1,
+                minWidth: 44,
+                height: 32,
+                px: 1.5,
+                borderRadius: '12px',
+                color: active ? '#fff' : 'var(--floating-text)',
+                background: 'transparent',
+                boxShadow: 'none',
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                transition: 'color 200ms ease, background 200ms ease, box-shadow 200ms ease',
+                '&:hover': {
+                  color: active ? '#fff' : 'var(--floating-text-hover)',
+                },
+              }}
+            >
+              {option.toUpperCase()}
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
+  </Box>
+);
+
 const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }) => {
-  const { config, darkMode, nextStep, prevStep, reset, setDarkMode, step } = useLandingBuilder();
+  const { config, darkMode, language, nextStep, prevStep, reset, setDarkMode, setLanguage, step } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
   const isPreview = step === steps.length - 1;
   const handleThemeToggle = () => runThemeTransition(!darkMode, setDarkMode);
+  const copy = uiCopy[language];
+  const accentGradient = `linear-gradient(135deg,${palette.accentStart},${palette.accentMid} 55%,${palette.accentEnd})`;
 
   return (
     <Box sx={getShellBackgroundSx(darkMode, config.corPrimaria)}>
@@ -148,6 +281,23 @@ const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }
       <Box sx={getBackdropGridSx(darkMode, config.corPrimaria)} />
       <Box sx={getGlowSx(darkMode, 'left', config.corPrimaria)} />
       <Box sx={getGlowSx(darkMode, 'right', config.corPrimaria)} />
+      <Box sx={getGlowSx(darkMode, 'bottom-left', config.corPrimaria)} />
+      <Box sx={getGlowSx(darkMode, 'bottom-right', config.corPrimaria)} />
+
+      <Box
+        sx={{
+          '--floating-bg': palette.cardBg,
+          '--floating-border': palette.panelBorder,
+          '--floating-text': palette.textMain,
+          '--floating-text-hover': palette.textMain,
+          '--floating-muted': palette.textMuted,
+          '--floating-chip-border': palette.cardBorder,
+          '--floating-chip-bg': palette.inputBg,
+        }}
+      >
+        <FloatingThemeButton darkMode={darkMode} onToggleDarkMode={handleThemeToggle} themeLabel={darkMode ? copy.themeLight : copy.themeDark} accentGradient={accentGradient} accentShadow={palette.accentShadow} borderColor={palette.panelBorder} />
+        <FloatingLanguageSelector language={language} label={copy.languageLabel} onSelectLanguage={setLanguage} accentGradient={accentGradient} accentShadow={palette.accentShadow} />
+      </Box>
 
       <Box sx={{ position: 'relative', zIndex: 1, px: { xs: 2, md: 3 }, pb: { xs: 10, md: 6 } }}>
         <BuilderHeader onBackToDemo={onBackToDemo} onToggleDarkMode={handleThemeToggle} />
@@ -165,7 +315,7 @@ const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }
           >
             <Stepper activeStep={step} alternativeLabel>
               {steps.slice(0, -1).map((item) => (
-                <Step key={item.label} completed={step > steps.findIndex((stepItem) => stepItem.label === item.label)}>
+                <Step key={item.key} completed={step > steps.findIndex((stepItem) => stepItem.key === item.key)}>
                   <StepLabel
                     sx={{
                       '& .MuiStepLabel-label': {
@@ -187,7 +337,7 @@ const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }
                       },
                     }}
                   >
-                    {item.label}
+                    {copy.stepLabels[item.key]}
                   </StepLabel>
                 </Step>
               ))}
@@ -217,7 +367,7 @@ const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }
               onClick={prevStep}
               sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}
             >
-              Voltar
+              {copy.back}
             </Button>
 
             <Button
@@ -227,7 +377,7 @@ const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }
               onClick={nextStep}
               sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}
             >
-              {step === steps.length - 2 ? 'Ver preview' : 'Proximo'}
+              {step === steps.length - 2 ? copy.preview : copy.next}
             </Button>
           </Box>
         )}

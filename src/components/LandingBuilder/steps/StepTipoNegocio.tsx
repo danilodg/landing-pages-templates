@@ -6,18 +6,20 @@ import { TIPOS_NEGOCIO } from '../types';
 import { getGlassCardSx, getMutedTextSx, getSectionLabelSx, getSectionTitleSx, getThemePalette } from '../visualIdentity';
 
 const StepTipoNegocio: React.FC = () => {
-  const { config, darkMode, setTipoNegocio } = useLandingBuilder();
+  const { config, darkMode, language, setTipoNegocio } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
 
   return (
     <Box sx={{ px: { xs: 1, md: 0 }, py: { xs: 2, md: 3 } }}>
       <Box sx={{ textAlign: 'center', mb: 4.5 }}>
-        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>Etapa 1</Typography>
+        <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>{language === 'pt' ? 'Etapa 1' : 'Step 1'}</Typography>
         <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
-          Qual o contexto da sua landing?
+          {language === 'pt' ? 'Qual o contexto da sua landing?' : 'What is the context of your landing page?'}
         </Typography>
         <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 640, mx: 'auto' }}>
-          Escolha a categoria que mais se aproxima do seu negocio para orientar estrutura, textos e exemplos do preview.
+          {language === 'pt'
+            ? 'Escolha a categoria que mais se aproxima do seu negocio para orientar estrutura, textos e exemplos do preview.'
+            : 'Choose the category that best matches your business to guide structure, copy and preview examples.'}
         </Typography>
       </Box>
 
@@ -39,10 +41,10 @@ const StepTipoNegocio: React.FC = () => {
                   <CardContent sx={{ p: 3.5 }}>
                     <Typography variant="h3">{tipo.icon}</Typography>
                     <Typography variant="h5" sx={{ color: palette.textMain, mt: 2 }}>
-                      {tipo.label}
+                      {tipo.label[language]}
                     </Typography>
                     <Typography variant="body2" sx={{ ...getMutedTextSx(palette), mt: 1.25 }}>
-                      {tipo.descricao}
+                      {tipo.descricao[language]}
                     </Typography>
                   </CardContent>
                 </CardActionArea>

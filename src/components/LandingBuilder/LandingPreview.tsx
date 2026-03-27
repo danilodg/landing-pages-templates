@@ -12,7 +12,6 @@ import {
   Typography,
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
 
 import { useLandingBuilder } from './LandingBuilderContext';
@@ -369,7 +368,7 @@ const getGalleryImages = (images: ImagemUpload[]) => images.filter((image) => im
 const getProductImages = (images: ImagemUpload[]) => images.filter((image) => image.tipo === 'produto');
 
 const LandingPreview: React.FC = () => {
-  const { config, darkMode } = useLandingBuilder();
+  const { config, darkMode, language } = useLandingBuilder();
   const palette = getThemePalette(darkMode, config.corPrimaria);
   const accent = getPrimaryAccent(config.corPrimaria);
   const businessPreset = config.tipoNegocio ? businessPresets[config.tipoNegocio] : genericPreset;
@@ -401,13 +400,11 @@ const LandingPreview: React.FC = () => {
 
   const surfaceSx = {
     borderRadius: `${stylePreset.radius}px`,
-    background: stylePreset.cardGradient,
   };
 
   const cardSx = {
     ...getGlassCardSx(darkMode, false, config.corPrimaria),
     borderRadius: `${stylePreset.radius}px`,
-    background: stylePreset.cardGradient,
   };
 
   const supportTags = useMemo(
@@ -524,11 +521,10 @@ const LandingPreview: React.FC = () => {
                   position: 'relative',
                   background: fullHero
                     ? `linear-gradient(180deg, rgba(5,9,22,0.5), rgba(5,9,22,0.84)), url(${heroImage}) center/cover`
-                    : stylePreset.cardGradient,
+                    : 'transparent',
                 }}
               >
-                <Box sx={{ position: 'absolute', inset: 0, opacity: stylePreset.glowOpacity, background: `radial-gradient(circle at 18% 22%, ${accent.soft}88, transparent 24%), radial-gradient(circle at 82% 30%, ${accent.solid}55, transparent 22%)` }} />
-                {!fullHero ? <Box sx={{ position: 'absolute', insetY: 0, right: 0, width: centeredHero ? '0%' : '46%', display: { xs: 'none', lg: centeredHero ? 'none' : 'block' }, background: 'radial-gradient(circle at 30% 45%, rgba(92,140,255,0.28), transparent 40%), radial-gradient(circle at 70% 72%, rgba(216,100,255,0.2), transparent 34%)' }} /> : null}
+                {fullHero ? <Box sx={{ position: 'absolute', inset: 0, opacity: stylePreset.glowOpacity, background: `radial-gradient(circle at 18% 22%, ${accent.soft}88, transparent 24%), radial-gradient(circle at 82% 30%, ${accent.solid}55, transparent 22%)` }} /> : null}
                 <Grid container spacing={4} alignItems="center" justifyContent={centeredHero ? 'center' : 'space-between'}>
                   <Grid size={{ xs: 12, lg: contentWidth }}>{heroTextBlock}</Grid>
 
@@ -574,13 +570,13 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Servicos</Typography>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Servicos' : 'Services'}</Typography>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     {config.tipoNegocio ? `O conteudo muda para ${config.tipoNegocio}.` : 'Solucoes que respondem ao seu contexto.'}
                   </Typography>
                 </Box>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={4}>
                   {businessPreset.services.map((service) => (
                     <Grid key={service.title} size={{ xs: 12, lg: gridLayout ? 6 : 4 }}>
                       <Card sx={{ ...cardSx, p: stylePreset.cardPadding }}>
@@ -609,13 +605,13 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Projetos</Typography>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Projetos' : 'Projects'}</Typography>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     {layoutMode === 'grid' ? 'Os cards reorganizam em grade para reforcar a estrutura escolhida.' : 'Os cases se ajustam ao estilo e ao tema selecionados.'}
                   </Typography>
                 </Box>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={4}>
                   {projectCards.map((project, index) => {
                     const image = productImages[index]?.preview ?? galleryImages[index]?.preview ?? heroImage;
 
@@ -624,7 +620,7 @@ const LandingPreview: React.FC = () => {
                         <Card sx={{ ...cardSx, p: 0, overflow: 'hidden' }}>
                           <Button onClick={() => setSelectedProject({ ...project, image })} sx={{ display: 'block', p: 0, minWidth: 0, textAlign: 'left', color: 'inherit', textTransform: 'none', borderRadius: 0, backgroundColor: 'transparent', '&:hover': { backgroundColor: 'transparent' } }}>
                             <Box sx={{ position: 'relative', height: layoutMode === 'hero-full' ? 260 : 224, overflow: 'hidden' }}>
-                              <CardMedia component="img" image={image} alt={project.title} sx={{ height: '100%', width: '100%', objectFit: 'cover', transition: 'transform 500ms ease', '.MuiButton-root:hover &': { transform: 'scale(1.03)' } }} />
+                              <CardMedia component="img" image={image} alt={project.title} sx={{ height: '100%', width: '100%', objectFit: 'cover', transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)', '.MuiButton-root:hover &': { transform: 'scale(1.018)' } }} />
                               <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(3,8,20,0.05), rgba(3,8,20,0.75))' }} />
                               <Box sx={{ position: 'absolute', top: 20, left: 20, borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', backgroundColor: 'rgba(0,0,0,0.2)', px: 1.6, py: 0.9, backdropFilter: 'blur(10px)' }}>
                                 <Typography variant="caption" sx={{ color: '#fff', letterSpacing: '0.12em' }}>
@@ -662,13 +658,13 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Recomendacoes</Typography>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Recomendacoes' : 'Recommendations'}</Typography>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     A prova social tambem responde ao segmento escolhido.
                   </Typography>
                 </Box>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={4}>
                   {businessPreset.recommendations.map((recommendation) => (
                     <Grid key={recommendation.name} size={{ xs: 12, lg: layoutMode === 'hero-full' ? 6 : 4 }}>
                       <Card sx={{ ...cardSx, p: stylePreset.cardPadding }}>
@@ -694,13 +690,13 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Contato</Typography>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Contato' : 'Contact'}</Typography>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     O formulario tambem muda o foco conforme o contexto da pagina.
                   </Typography>
                 </Box>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={4}>
                   <Grid size={{ xs: 12, lg: layoutMode === 'sidebar' ? 4 : 5 }}>
                     <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5, height: '100%' }}>
                       <Typography variant="body1" sx={{ ...bodyTextSx, maxWidth: 480 }}>
@@ -725,16 +721,16 @@ const LandingPreview: React.FC = () => {
                     <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5 }}>
                       <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                          <TextField fullWidth label="Nome" placeholder="Seu nome" sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <TextField fullWidth label={language === 'pt' ? 'Nome' : 'Name'} placeholder={language === 'pt' ? 'Seu nome' : 'Your name'} sx={getInputSx(darkMode, config.corPrimaria)} />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                          <TextField fullWidth label="Email" placeholder="voce@email.com" sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <TextField fullWidth label="Email" placeholder={language === 'pt' ? 'voce@email.com' : 'you@email.com'} sx={getInputSx(darkMode, config.corPrimaria)} />
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <TextField fullWidth label="Assunto" placeholder={title} sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <TextField fullWidth label={language === 'pt' ? 'Assunto' : 'Subject'} placeholder={title} sx={getInputSx(darkMode, config.corPrimaria)} />
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <TextField fullWidth multiline rows={5} label="Mensagem" placeholder={description} sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <TextField fullWidth multiline rows={5} label={language === 'pt' ? 'Mensagem' : 'Message'} placeholder={description} sx={getInputSx(darkMode, config.corPrimaria)} />
                         </Grid>
                         <Grid size={{ xs: 12 }}>
                           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>
@@ -752,9 +748,9 @@ const LandingPreview: React.FC = () => {
                 </Grid>
               </Box>
 
-              <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, mt: stylePreset.sectionSpacing, p: stylePreset.cardPadding + 0.5, display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: layoutMode === 'grid' ? '1fr' : '1.1fr 0.9fr' }, alignItems: 'end' }}>
+              <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, mt: stylePreset.sectionSpacing, p: stylePreset.cardPadding + 0.5, display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', lg: layoutMode === 'grid' ? '1fr' : '1.1fr 0.9fr' }, alignItems: 'end' }}>
                 <Box sx={{ maxWidth: 544 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Contato direto</Typography>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Contato direto' : 'Direct contact'}</Typography>
                   <Typography variant="h3" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily }}>
                     {businessPreset.footerLabel}
                   </Typography>
@@ -786,62 +782,82 @@ const LandingPreview: React.FC = () => {
         </Box>
       </Box>
 
-      <Dialog open={Boolean(selectedProject)} onClose={() => setSelectedProject(null)} maxWidth="md" fullWidth PaperProps={{ sx: getDialogPaperSx(darkMode, config.corPrimaria) }}>
+      <Dialog
+        open={Boolean(selectedProject)}
+        onClose={() => setSelectedProject(null)}
+        maxWidth="md"
+        fullWidth
+        sx={{
+          '& .MuiBackdrop-root': {
+            backgroundColor: 'rgba(4,10,24,0.72)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+          },
+        }}
+        PaperProps={{
+          sx: {
+            ...getDialogPaperSx(darkMode, config.corPrimaria),
+            maxWidth: '960px',
+            maxHeight: '90vh',
+          },
+        }}
+      >
         {selectedProject ? (
-          <Grid container>
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <Box sx={{ position: 'relative', minHeight: 320 }}>
-                <CardMedia component="img" image={selectedProject.image} alt={selectedProject.title} sx={{ height: '100%', minHeight: 320, objectFit: 'cover' }} />
-                <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,9,22,0.04), rgba(5,9,22,0.86))' }} />
-                <Box sx={{ position: 'absolute', left: 20, bottom: 20, borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', backgroundColor: 'rgba(0,0,0,0.2)', px: 1.6, py: 0.9, backdropFilter: 'blur(10px)' }}>
-                  <Typography variant="caption" sx={{ color: '#fff', letterSpacing: '0.12em' }}>
-                    {selectedProject.type}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.1fr 0.9fr' } }}>
+            <Box sx={{ position: 'relative', minHeight: 288 }}>
+              <CardMedia component="img" image={selectedProject.image} alt={selectedProject.title} sx={{ height: '100%', minHeight: { xs: 288, lg: 520 }, objectFit: 'cover' }} />
+              <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,9,22,0.04), rgba(5,9,22,0.86))' }} />
+              <Box sx={{ position: 'absolute', left: 20, bottom: 20, borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', backgroundColor: 'rgba(0,0,0,0.2)', px: 1.6, py: 0.9, backdropFilter: 'blur(10px)' }}>
+                <Typography variant="caption" sx={{ color: '#fff', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                  {selectedProject.type}
+                </Typography>
+              </Box>
+            </Box>
+
+            <Box sx={{ display: 'flex', maxHeight: '90vh', flexDirection: 'column', overflowY: 'auto', p: { xs: 3, sm: 4 } }}>
+              <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
+                <Box>
+                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Projeto em destaque' : 'Featured project'}</Typography>
+                  <Typography variant="h4" sx={{ color: palette.textMain, mt: 2.5, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight, lineHeight: 1.08 }}>
+                    {selectedProject.title}
                   </Typography>
                 </Box>
-              </Box>
-            </Grid>
 
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <Box sx={{ p: { xs: 3, md: 4 }, position: 'relative' }}>
-                <IconButton onClick={() => setSelectedProject(null)} sx={{ position: 'absolute', top: 12, right: 12, color: palette.textMain, border: `1px solid ${palette.chipBorder}`, backgroundColor: palette.chipBg }}>
+                <IconButton onClick={() => setSelectedProject(null)} sx={{ color: palette.textMain, border: `1px solid ${palette.chipBorder}`, backgroundColor: palette.chipBg, transition: 'transform 280ms ease', '&:hover': { backgroundColor: palette.chipBg, transform: 'translateY(-2px)' } }}>
                   <CloseIcon />
                 </IconButton>
-
-                <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>Projeto em destaque</Typography>
-                <Typography variant="h4" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily }}>
-                  {selectedProject.title}
-                </Typography>
-                <Typography variant="body1" sx={{ ...bodyTextSx, mt: 2 }}>
-                  {selectedProject.details}
-                </Typography>
-
-                <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 3 }}>
-                  {selectedProject.technologies.map((technology) => (
-                    <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, mb: 1.25 }}>
-                      <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
-                        {technology}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-
-                <Stack spacing={1.75} sx={{ mt: 4 }}>
-                  {[businessPreset.metrics[0], businessPreset.metrics[1], stylePreset.supportTags[0]].map((item) => (
-                    <Box key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-                      <CheckCircleOutlineIcon sx={{ color: accent.solid, mt: 0.15 }} />
-                      <Typography variant="body2" sx={{ color: palette.textSoft }}>
-                        {item}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-
-                <Button variant="contained" sx={{ ...getPrimaryButtonSx(darkMode, config.corPrimaria), mt: 4 }}>
-                  Quero um projeto nesse nivel
-                </Button>
               </Box>
-            </Grid>
-          </Grid>
+
+              <Typography variant="body1" sx={{ ...bodyTextSx, mt: 2.5, lineHeight: 1.75 }}>
+                {selectedProject.details}
+              </Typography>
+
+              <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 3.5 }}>
+                {selectedProject.technologies.map((technology) => (
+                  <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, mb: 1.25 }}>
+                    <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
+                      {technology}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+
+              <Stack spacing={1.75} sx={{ mt: 4.5 }}>
+                {[businessPreset.metrics[0], businessPreset.metrics[1], stylePreset.supportTags[0]].map((item) => (
+                  <Box key={item} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
+                    <Box sx={{ mt: 0.8, height: 10, width: 10, flexShrink: 0, borderRadius: 999, background: accent.gradient, boxShadow: `0 0 16px ${palette.accentShadow}` }} />
+                    <Typography variant="body2" sx={{ color: palette.textSoft }}>
+                      {item}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+
+                <Button variant="contained" sx={{ ...getPrimaryButtonSx(darkMode, config.corPrimaria), mt: 4.5, alignSelf: 'flex-start' }}>
+                  {language === 'pt' ? 'Quero um projeto nesse nivel' : 'I want a project at this level'}
+                </Button>
+            </Box>
+          </Box>
         ) : null}
       </Dialog>
     </Box>
