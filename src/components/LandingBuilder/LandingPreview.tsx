@@ -563,8 +563,8 @@ const LandingPreview: React.FC = () => {
 
                 <Grid container spacing={4}>
                   {businessPreset.services.map((service) => (
-                    <Grid key={service.title} size={{ xs: 12, lg: gridLayout ? 6 : 4 }}>
-                      <Card sx={{ ...cardSx, p: stylePreset.cardPadding }}>
+                    <Grid key={service.title} size={{ xs: 12, lg: gridLayout ? 6 : 4 }} sx={{ display: 'flex' }}>
+                      <Card sx={{ ...cardSx, p: stylePreset.cardPadding, display: 'flex', flexDirection: 'column', flex: 1 }}>
                         <SectionLabel>{service.category}</SectionLabel>
                         <Typography variant="h5" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight }}>
                           {service.title}
@@ -572,16 +572,18 @@ const LandingPreview: React.FC = () => {
                         <Typography variant="body1" sx={{ ...bodyTextSx, mt: 1.5 }}>
                           {service.description}
                         </Typography>
-                        <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 3 }}>
+                        <Box sx={{ mt: 3, display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
                           {service.highlights.map((highlight) => (
-                            <Box key={highlight} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: `${accent.solid}12`, px: 1.8, py: 1, mb: 1.25 }}>
+                            <Box key={highlight} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: `${accent.solid}12`, px: 1.8, py: 1 }}>
                               <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
                                 {highlight}
                               </Typography>
                             </Box>
                           ))}
-                        </Stack>
-                        <Box sx={{ mt: 3.5, height: 2, width: '100%', background: `linear-gradient(90deg, ${accent.solid}, transparent)` }} />
+                        </Box>
+                        <Box sx={{ mt: 'auto', pt: 3.5 }}>
+                          <Box sx={{ height: 2, width: '100%', background: `linear-gradient(90deg, ${accent.solid}, transparent)` }} />
+                        </Box>
                       </Card>
                     </Grid>
                   ))}
@@ -601,9 +603,26 @@ const LandingPreview: React.FC = () => {
                     const image = productImages[index]?.preview ?? galleryImages[index]?.preview ?? heroImage;
 
                     return (
-                      <Grid key={project.id} size={{ xs: 12, lg: gridLayout ? 6 : 4 }}>
-                        <Card sx={{ ...cardSx, p: 0, overflow: 'hidden' }}>
-                          <Button onClick={() => setSelectedProject({ ...project, image })} sx={{ display: 'block', p: 0, minWidth: 0, textAlign: 'left', color: 'inherit', textTransform: 'none', borderRadius: 0, backgroundColor: 'transparent', '&:hover': { backgroundColor: 'transparent' } }}>
+                      <Grid key={project.id} size={{ xs: 12, lg: gridLayout ? 6 : 4 }} sx={{ display: 'flex' }}>
+                        <Card sx={{ ...cardSx, p: 0, overflow: 'hidden', display: 'flex', flex: 1 }}>
+                          <Button
+                            onClick={() => setSelectedProject({ ...project, image })}
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'stretch',
+                              flex: 1,
+                              width: '100%',
+                              p: 0,
+                              minWidth: 0,
+                              textAlign: 'left',
+                              color: 'inherit',
+                              textTransform: 'none',
+                              borderRadius: 0,
+                              backgroundColor: 'transparent',
+                              '&:hover': { backgroundColor: 'transparent' },
+                            }}
+                          >
                             <Box sx={{ position: 'relative', height: layoutMode === 'hero-full' ? 260 : 224, overflow: 'hidden' }}>
                               <CardMedia component="img" image={image} alt={project.title} sx={{ height: '100%', width: '100%', objectFit: 'cover', transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)', '.MuiButton-root:hover &': { transform: 'scale(1.018)' } }} />
                               <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(3,8,20,0.05), rgba(3,8,20,0.75))' }} />
@@ -613,23 +632,23 @@ const LandingPreview: React.FC = () => {
                                 </Typography>
                               </Box>
                             </Box>
-                            <Box sx={{ p: stylePreset.cardPadding + 0.5 }}>
+                            <Box sx={{ p: stylePreset.cardPadding + 0.5, display: 'flex', flexDirection: 'column', flex: 1 }}>
                               <Typography variant="h5" sx={{ color: palette.textMain, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight }}>
                                 {project.title}
                               </Typography>
                               <Typography variant="body1" sx={{ ...bodyTextSx, mt: 1.5 }}>
                                 {project.summary}
                               </Typography>
-                              <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 2.5 }}>
+                              <Box sx={{ mt: 2.5, display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
                                 {project.technologies.map((technology) => (
-                                  <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, mb: 1.25, opacity: stylePreset.chipOpacity }}>
+                                  <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, opacity: stylePreset.chipOpacity }}>
                                     <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
                                       {technology}
                                     </Typography>
                                   </Box>
                                 ))}
-                              </Stack>
-                              <Typography variant="body2" sx={{ color: accent.solid, mt: 2.5, fontWeight: 600 }}>
+                              </Box>
+                              <Typography variant="body2" sx={{ color: accent.solid, mt: 'auto', pt: 2.5, fontWeight: 600 }}>
                                 Ver mais detalhes +
                               </Typography>
                             </Box>
@@ -706,23 +725,35 @@ const LandingPreview: React.FC = () => {
                     <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5 }}>
                       <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                          <AuralithInput label={language === 'pt' ? 'Nome' : 'Name'} placeholder={language === 'pt' ? 'Seu nome' : 'Your name'} />
+                          <AuralithInput.Root>
+                            <AuralithInput.Label>{language === 'pt' ? 'Nome' : 'Name'}</AuralithInput.Label>
+                            <AuralithInput.Field className="min-h-[48px]" placeholder={language === 'pt' ? 'Seu nome' : 'Your name'} />
+                          </AuralithInput.Root>
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                          <AuralithInput label="Email" placeholder={language === 'pt' ? 'voce@email.com' : 'you@email.com'} />
+                          <AuralithInput.Root>
+                            <AuralithInput.Label>Email</AuralithInput.Label>
+                            <AuralithInput.Field className="min-h-[48px]" placeholder={language === 'pt' ? 'voce@email.com' : 'you@email.com'} />
+                          </AuralithInput.Root>
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <AuralithInput label={language === 'pt' ? 'Assunto' : 'Subject'} placeholder={title} />
+                          <AuralithInput.Root>
+                            <AuralithInput.Label>{language === 'pt' ? 'Assunto' : 'Subject'}</AuralithInput.Label>
+                            <AuralithInput.Field className="min-h-[48px]" placeholder={title} />
+                          </AuralithInput.Root>
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <AuralithTextarea label={language === 'pt' ? 'Mensagem' : 'Message'} placeholder={description} rows={5} />
+                          <AuralithTextarea.Root>
+                            <AuralithTextarea.Label>{language === 'pt' ? 'Mensagem' : 'Message'}</AuralithTextarea.Label>
+                            <AuralithTextarea.Field className="min-h-[148px]" placeholder={description} rows={5} />
+                          </AuralithTextarea.Root>
                         </Grid>
                         <Grid size={{ xs: 12 }}>
                           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>
                             <Typography variant="body2" sx={{ color: palette.textMuted }}>
                               {config.tipoNegocio ? `Formulario adaptado para ${config.tipoNegocio}.` : 'Preencha os campos para enviar sua mensagem.'}
                             </Typography>
-                            <AuralithButton type="button">
+                            <AuralithButton style={{ minHeight: 48, minWidth: 180, justifyContent: 'center', paddingInline: 20 }} type="button">
                               {cta}
                             </AuralithButton>
                           </Box>
@@ -817,15 +848,15 @@ const LandingPreview: React.FC = () => {
                 {selectedProject.details}
               </Typography>
 
-              <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 3.5 }}>
+              <Box sx={{ mt: 3.5, display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
                 {selectedProject.technologies.map((technology) => (
-                  <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1, mb: 1.25 }}>
+                  <Box key={technology} sx={{ borderRadius: 999, border: `1px ${stylePreset.lineStyle} ${palette.chipBorder}`, backgroundColor: palette.chipBg, px: 1.8, py: 1 }}>
                     <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
                       {technology}
                     </Typography>
                   </Box>
                 ))}
-              </Stack>
+              </Box>
 
               <Stack spacing={1.75} sx={{ mt: 4.5 }}>
                 {[businessPreset.metrics[0], businessPreset.metrics[1], stylePreset.supportTags[0]].map((item) => (
