@@ -8,11 +8,11 @@ import {
   Grid,
   IconButton,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
+import { Button as AuralithButton, Input as AuralithInput, SectionLabel, Tag, Textarea as AuralithTextarea } from 'auralith-ui';
 
 import { useLandingBuilder } from './LandingBuilderContext';
 import type { EstiloVisual, ImagemUpload, LayoutType, TipoNegocio } from './types';
@@ -20,13 +20,9 @@ import {
   getDialogPaperSx,
   getGlassCardSx,
   getGlassPanelSx,
-  getInputSx,
   getMutedTextSx,
   getPrimaryAccent,
-  getPrimaryButtonSx,
-  getSectionLabelSx,
   getSectionTitleSx,
-  getSecondaryButtonSx,
   getThemePalette,
 } from './visualIdentity';
 
@@ -432,9 +428,9 @@ const LandingPreview: React.FC = () => {
 
   const heroTextBlock = (
     <Box sx={{ textAlign: centeredHero ? 'center' : 'left' }}>
-      <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: centeredHero ? 'center' : 'flex-start' }}>
-        {stylePreset.heroLabel}
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: centeredHero ? 'center' : 'flex-start' }}>
+        <SectionLabel>{stylePreset.heroLabel}</SectionLabel>
+      </Box>
       <Typography variant="h1" sx={{ ...sectionTitleSx, mt: 2, fontSize: { xs: centeredHero ? '2.6rem' : '2.8rem', md: fullHero ? '5.2rem' : '4.7rem' }, mx: centeredHero ? 'auto' : 0, maxWidth: centeredHero ? 860 : 760 }}>
         {title}
       </Typography>
@@ -446,30 +442,19 @@ const LandingPreview: React.FC = () => {
       </Typography>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4, justifyContent: centeredHero ? 'center' : 'flex-start' }}>
-        <Button variant="contained" endIcon={<ArrowForwardIcon />} sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}>
+        <AuralithButton type="button">
           {cta}
-        </Button>
-        <Button variant="outlined" sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}>
+          <ArrowForwardIcon fontSize="small" />
+        </AuralithButton>
+        <AuralithButton type="button" variant="secondary">
           {config.tipoNegocio === 'startup' ? 'Ver produto' : 'Falar comigo'}
-        </Button>
+        </AuralithButton>
       </Stack>
 
       <Stack direction="row" spacing={1.25} flexWrap="wrap" sx={{ mt: 4, justifyContent: centeredHero ? 'center' : 'flex-start' }}>
         {supportTags.map((item) => (
-          <Box
-            key={item}
-            sx={{
-              borderRadius: 999,
-              border: `1px ${stylePreset.lineStyle} ${accent.solid}55`,
-              backgroundColor: `${accent.solid}${darkMode ? '18' : '12'}`,
-              px: 1.8,
-              py: 1,
-              opacity: stylePreset.chipOpacity,
-            }}
-          >
-            <Typography variant="caption" sx={{ color: palette.textSoft, letterSpacing: '0.12em' }}>
-              {item}
-            </Typography>
+          <Box key={item} sx={{ opacity: stylePreset.chipOpacity }}>
+            <Tag className="border-white/30 bg-white/10">{item}</Tag>
           </Box>
         ))}
       </Stack>
@@ -570,7 +555,7 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Servicos' : 'Services'}</Typography>
+                  <SectionLabel>{language === 'pt' ? 'Servicos' : 'Services'}</SectionLabel>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     {config.tipoNegocio ? `O conteudo muda para ${config.tipoNegocio}.` : 'Solucoes que respondem ao seu contexto.'}
                   </Typography>
@@ -580,7 +565,7 @@ const LandingPreview: React.FC = () => {
                   {businessPreset.services.map((service) => (
                     <Grid key={service.title} size={{ xs: 12, lg: gridLayout ? 6 : 4 }}>
                       <Card sx={{ ...cardSx, p: stylePreset.cardPadding }}>
-                        <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{service.category}</Typography>
+                        <SectionLabel>{service.category}</SectionLabel>
                         <Typography variant="h5" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight }}>
                           {service.title}
                         </Typography>
@@ -605,7 +590,7 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Projetos' : 'Projects'}</Typography>
+                  <SectionLabel>{language === 'pt' ? 'Projetos' : 'Projects'}</SectionLabel>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     {layoutMode === 'grid' ? 'Os cards reorganizam em grade para reforcar a estrutura escolhida.' : 'Os cases se ajustam ao estilo e ao tema selecionados.'}
                   </Typography>
@@ -658,7 +643,7 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Recomendacoes' : 'Recommendations'}</Typography>
+                  <SectionLabel>{language === 'pt' ? 'Recomendacoes' : 'Recommendations'}</SectionLabel>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     A prova social tambem responde ao segmento escolhido.
                   </Typography>
@@ -690,7 +675,7 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ mt: stylePreset.sectionSpacing }}>
                 <Box sx={{ mb: 3.5, maxWidth: 760 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Contato' : 'Contact'}</Typography>
+                  <SectionLabel>{language === 'pt' ? 'Contato' : 'Contact'}</SectionLabel>
                   <Typography variant="h2" sx={{ ...sectionTitleSx, mt: 2 }}>
                     O formulario tambem muda o foco conforme o contexto da pagina.
                   </Typography>
@@ -721,25 +706,25 @@ const LandingPreview: React.FC = () => {
                     <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, p: stylePreset.cardPadding + 0.5 }}>
                       <Grid container spacing={2}>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                          <TextField fullWidth label={language === 'pt' ? 'Nome' : 'Name'} placeholder={language === 'pt' ? 'Seu nome' : 'Your name'} sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <AuralithInput label={language === 'pt' ? 'Nome' : 'Name'} placeholder={language === 'pt' ? 'Seu nome' : 'Your name'} />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                          <TextField fullWidth label="Email" placeholder={language === 'pt' ? 'voce@email.com' : 'you@email.com'} sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <AuralithInput label="Email" placeholder={language === 'pt' ? 'voce@email.com' : 'you@email.com'} />
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <TextField fullWidth label={language === 'pt' ? 'Assunto' : 'Subject'} placeholder={title} sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <AuralithInput label={language === 'pt' ? 'Assunto' : 'Subject'} placeholder={title} />
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                          <TextField fullWidth multiline rows={5} label={language === 'pt' ? 'Mensagem' : 'Message'} placeholder={description} sx={getInputSx(darkMode, config.corPrimaria)} />
+                          <AuralithTextarea label={language === 'pt' ? 'Mensagem' : 'Message'} placeholder={description} rows={5} />
                         </Grid>
                         <Grid size={{ xs: 12 }}>
                           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>
                             <Typography variant="body2" sx={{ color: palette.textMuted }}>
                               {config.tipoNegocio ? `Formulario adaptado para ${config.tipoNegocio}.` : 'Preencha os campos para enviar sua mensagem.'}
                             </Typography>
-                            <Button variant="contained" sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}>
+                            <AuralithButton type="button">
                               {cta}
-                            </Button>
+                            </AuralithButton>
                           </Box>
                         </Grid>
                       </Grid>
@@ -750,7 +735,7 @@ const LandingPreview: React.FC = () => {
 
               <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), ...surfaceSx, mt: stylePreset.sectionSpacing, p: stylePreset.cardPadding + 0.5, display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', lg: layoutMode === 'grid' ? '1fr' : '1.1fr 0.9fr' }, alignItems: 'end' }}>
                 <Box sx={{ maxWidth: 544 }}>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Contato direto' : 'Direct contact'}</Typography>
+                  <SectionLabel>{language === 'pt' ? 'Contato direto' : 'Direct contact'}</SectionLabel>
                   <Typography variant="h3" sx={{ color: palette.textMain, mt: 2, fontFamily: stylePreset.fontFamily }}>
                     {businessPreset.footerLabel}
                   </Typography>
@@ -817,7 +802,7 @@ const LandingPreview: React.FC = () => {
             <Box sx={{ display: 'flex', maxHeight: '90vh', flexDirection: 'column', overflowY: 'auto', p: { xs: 3, sm: 4 } }}>
               <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}>
                 <Box>
-                  <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{language === 'pt' ? 'Projeto em destaque' : 'Featured project'}</Typography>
+                  <SectionLabel>{language === 'pt' ? 'Projeto em destaque' : 'Featured project'}</SectionLabel>
                   <Typography variant="h4" sx={{ color: palette.textMain, mt: 2.5, fontFamily: stylePreset.fontFamily, fontWeight: stylePreset.titleWeight, lineHeight: 1.08 }}>
                     {selectedProject.title}
                   </Typography>
@@ -853,9 +838,9 @@ const LandingPreview: React.FC = () => {
                 ))}
               </Stack>
 
-                <Button variant="contained" sx={{ ...getPrimaryButtonSx(darkMode, config.corPrimaria), mt: 4.5, alignSelf: 'flex-start' }}>
+                <AuralithButton className="mt-6 self-start" type="button">
                   {language === 'pt' ? 'Quero um projeto nesse nivel' : 'I want a project at this level'}
-                </Button>
+                </AuralithButton>
             </Box>
           </Box>
         ) : null}

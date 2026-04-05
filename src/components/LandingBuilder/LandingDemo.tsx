@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   Box,
-  Button,
   Card,
   CardActionArea,
   CardContent,
   CardMedia,
-  Chip,
   Container,
   Dialog,
   Grid,
@@ -19,6 +17,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { Button as AuralithButton, SectionLabel, Tag } from 'auralith-ui';
 
 import { useLandingBuilder } from './LandingBuilderContext';
 import {
@@ -30,9 +29,6 @@ import {
   getGridOverlaySx,
   getMetricCardSx,
   getMutedTextSx,
-  getPrimaryButtonSx,
-  getSecondaryButtonSx,
-  getSectionLabelSx,
   getSectionTitleSx,
   getShellBackgroundSx,
   getThemePalette,
@@ -307,7 +303,7 @@ const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) 
           <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), px: { xs: 3, md: 5 }, py: { xs: 4, md: 5 } }}>
             <Grid container spacing={5} alignItems="center">
               <Grid size={{ xs: 12, md: 7 }}>
-                <Typography sx={getSectionLabelSx(darkMode, config.corPrimaria)}>{copy.systemApplied}</Typography>
+                <SectionLabel>{copy.systemApplied}</SectionLabel>
                 <Typography variant="h1" sx={{ ...getSectionTitleSx(palette), mt: 2, fontSize: { xs: '2.5rem', md: '4.25rem' } }}>
                   {copy.heroTitle}
                 </Typography>
@@ -316,12 +312,18 @@ const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) 
                 </Typography>
 
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4 }}>
-                  <Button variant="contained" endIcon={<ArrowForwardIcon />} onClick={onStart} sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}>
+                  <AuralithButton onClick={onStart} style={{ minHeight: 48, minWidth: 190, justifyContent: 'center', paddingInline: 16 }} type="button">
                     {copy.start}
-                  </Button>
-                  <Button variant="outlined" onClick={() => setSelectedTemplate(templates[0])} sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}>
+                    <ArrowForwardIcon fontSize="small" />
+                  </AuralithButton>
+                  <AuralithButton
+                    onClick={() => setSelectedTemplate(templates[0])}
+                    style={{ minHeight: 48, minWidth: 190, justifyContent: 'center', paddingInline: 16 }}
+                    type="button"
+                    variant="secondary"
+                  >
                     {copy.featured}
-                  </Button>
+                  </AuralithButton>
                 </Stack>
               </Grid>
 
@@ -337,7 +339,9 @@ const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) 
                   }}
                 >
                   <Box>
-                    <Chip label={copy.shellChip} sx={{ mb: 2, color: palette.accentSoft }} />
+                    <Box sx={{ mb: 2 }}>
+                      <Tag>{copy.shellChip}</Tag>
+                    </Box>
                     <Typography variant="h5" sx={{ color: palette.textMain }}>
                       {copy.shellTitle}
                     </Typography>
@@ -384,7 +388,9 @@ const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) 
 
         <Container maxWidth="lg" sx={{ mt: { xs: 8, md: 10 } }}>
           <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>{copy.templatesLabel}</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+              <SectionLabel>{copy.templatesLabel}</SectionLabel>
+            </Box>
             <Typography variant="h2" sx={{ ...getSectionTitleSx(palette), mt: 2 }}>
               {copy.templatesTitle}
             </Typography>
@@ -433,16 +439,21 @@ const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) 
 
         <Container maxWidth="lg" sx={{ mt: { xs: 8, md: 10 } }}>
           <Box sx={{ ...getGlassPanelSx(darkMode, false, config.corPrimaria), px: { xs: 3, md: 5 }, py: { xs: 4, md: 5 }, textAlign: 'center' }}>
-            <Typography sx={{ ...getSectionLabelSx(darkMode, config.corPrimaria), justifyContent: 'center' }}>{copy.readyLabel}</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+              <SectionLabel>{copy.readyLabel}</SectionLabel>
+            </Box>
             <Typography variant="h3" sx={{ color: palette.textMain, mt: 2 }}>
               {copy.readyTitle}
             </Typography>
             <Typography variant="body1" sx={{ ...getMutedTextSx(palette), mt: 1.5, maxWidth: 680, mx: 'auto' }}>
               {copy.readyDescription}
             </Typography>
-            <Button variant="contained" endIcon={<ArrowForwardIcon />} onClick={onStart} sx={{ ...getPrimaryButtonSx(darkMode, config.corPrimaria), mt: 3.5 }}>
+            <Box sx={{ mt: 4 }}>
+              <AuralithButton onClick={onStart} style={{ minHeight: 52, minWidth: 220, justifyContent: 'center', paddingInline: 20 }} type="button">
               {copy.openBuilder}
-            </Button>
+              <ArrowForwardIcon fontSize="small" />
+              </AuralithButton>
+            </Box>
           </Box>
         </Container>
       </Box>
@@ -487,20 +498,25 @@ const LandingDemo: React.FC<LandingDemoProps> = ({ onStart, onToggleDarkMode }) 
                 Esse modelo ja entra no builder com narrativa mais premium e pronto para receber seus textos, imagens e ajustes de layout.
               </Typography>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                <Button
-                  variant="contained"
-                  endIcon={<ArrowForwardIcon />}
+                <AuralithButton
                   onClick={() => {
                     setSelectedTemplate(null);
                     onStart();
                   }}
-                  sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}
+                  style={{ minHeight: 48, minWidth: 220, justifyContent: 'center', paddingInline: 20 }}
+                  type="button"
                 >
                   Personalizar template
-                </Button>
-                <Button variant="outlined" onClick={() => setSelectedTemplate(null)} sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}>
+                  <ArrowForwardIcon fontSize="small" />
+                </AuralithButton>
+                <AuralithButton
+                  onClick={() => setSelectedTemplate(null)}
+                  style={{ minHeight: 48, minWidth: 140, justifyContent: 'center', paddingInline: 16 }}
+                  type="button"
+                  variant="secondary"
+                >
                   Fechar
-                </Button>
+                </AuralithButton>
               </Stack>
             </Box>
           </Box>

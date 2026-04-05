@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AppBar,
   Box,
-  Button,
   CssBaseline,
   Fab,
   IconButton,
@@ -19,6 +18,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import HomeIcon from '@mui/icons-material/Home';
 import LightModeIcon from '@mui/icons-material/LightMode';
+import { Button as AuralithButton } from 'auralith-ui';
 
 import LandingDemo from './LandingDemo';
 import { LandingBuilderProvider, useLandingBuilder } from './LandingBuilderContext';
@@ -34,7 +34,6 @@ import {
   getGlowSx,
   getGridOverlaySx,
   getPrimaryButtonSx,
-  getSecondaryButtonSx,
   getShellBackgroundSx,
   getThemePalette,
 } from './visualIdentity';
@@ -356,29 +355,31 @@ const BuilderContent: React.FC<{ onBackToDemo: () => void }> = ({ onBackToDemo }
               mx: 'auto',
               mt: 3,
               display: 'flex',
+              flexDirection: { xs: 'column-reverse', sm: 'row' },
               justifyContent: 'space-between',
               gap: 2,
             }}
           >
-            <Button
-              variant="outlined"
-              startIcon={<ArrowBackIcon />}
+            <AuralithButton
               disabled={step === 0}
               onClick={prevStep}
-              sx={getSecondaryButtonSx(darkMode, config.corPrimaria)}
+              style={{ minHeight: 48, minWidth: 160, justifyContent: 'center', paddingInline: 16 }}
+              type="button"
+              variant="secondary"
             >
+              <ArrowBackIcon fontSize="small" />
               {copy.back}
-            </Button>
+            </AuralithButton>
 
-            <Button
-              variant="contained"
-              endIcon={<ArrowForwardIcon />}
+            <AuralithButton
               disabled={!canProceed(step, config)}
               onClick={nextStep}
-              sx={getPrimaryButtonSx(darkMode, config.corPrimaria)}
+              style={{ minHeight: 48, minWidth: 200, justifyContent: 'center', paddingInline: 20 }}
+              type="button"
             >
               {step === steps.length - 2 ? copy.preview : copy.next}
-            </Button>
+              <ArrowForwardIcon fontSize="small" />
+            </AuralithButton>
           </Box>
         )}
 
