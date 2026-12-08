@@ -1,6 +1,8 @@
 # Landing Pages Templates
 
-Landing page builder with guided steps, theme control, and live preview. The project mixes MUI shell/wizard structure with `auralith-ui` components in key interaction points.
+Build a complete landing page in five guided steps: choose a business type, a visual style and a layout, upload your images, and check the result in a live preview.
+
+The project mixes MUI shell/wizard structure with `auralith-ui` components in key interaction points.
 
 ## What this app does
 
@@ -29,8 +31,8 @@ MUI remains intentionally used for wizard shell, dialogs, app bar, and structura
 
 - React 19 + TypeScript
 - Vite
-- Material UI
-- `auralith-ui`
+- Material UI (MUI 7)
+- [`auralith-ui`](https://www.npmjs.com/package/auralith-ui)
 
 ## Setup
 
